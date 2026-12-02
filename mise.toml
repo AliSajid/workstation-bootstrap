@@ -7,11 +7,14 @@ min_version = "2026.9.12"
 zprofile = "shims"
 
 [bootstrap.repos]
-"~/.zinit" = { url = "https://github.com/zdharma-continuum/zinit", ref = "main" }
+# Clone to zinit's own default location, not ~/.zinit. Zinit puts plugins next
+# to its checkout, so cloning to ~/.zinit would fill the working tree with
+# untracked plugin dirs and make `mise bootstrap` see a dirty repo.
+"~/.local/share/zinit/zinit.git" = { url = "https://github.com/zdharma-continuum/zinit", ref = "main" }
 
 [dotfiles]
-"~/.zshenv" = { source = "dotfiles/.zshenv", mode = "symlink" }
-"~/.zshrc" = { source = "dotfiles/.zshrc", mode = "symlink" }
+"~/.zshenv" = { source = "dotfiles/zshenv", mode = "symlink" }
+"~/.zshrc" = { source = "dotfiles/zshrc", mode = "symlink" }
 
 [bootstrap.packages]
 "brew:git" = "latest"
@@ -23,10 +26,13 @@ zprofile = "shims"
 "brew:git-delta" = "latest"
 "brew:git-lfs" = "latest"
 "brew:gnupg" = "latest"
+"brew:fzf" = "latest"
+"brew:just" = "latest"
+"brew:bat" = "latest"
 
 [tools]
 hk = "latest"
 
 [tasks.verify]
 description = "Verify the workstation baseline after bootstrap"
-run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version"
+run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && command -v fzf && command -v just && command -v bat && zsh -n ~/.zshrc && zsh -n ~/.zshenv && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version"

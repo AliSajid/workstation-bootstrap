@@ -1,0 +1,138 @@
+
+# ~/.zshrc: zinit + mise. One plugin manager (no oh-my-zsh), one prompt (p10k).
+
+# --- p10k instant prompt: must stay at the very top ---
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+# --- PATH: set before mise so `mise` is always found; `typeset -U` dedupes ---
+typeset -U path PATH
+export GOPATH="$HOME/experiments/go"
+export PNPM_HOME="$HOME/Library/pnpm"
+path=(
+  $HOME/.console-ninja/.bin
+  $PNPM_HOME
+  /usr/local/sbin
+  $GOPATH/bin
+  $HOME/.local/bin
+  $HOME/bin
+  $path
+)
+
+# --- mise: activated once, guarded so a missing install doesn't spam errors ---
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+# --- shell options (previously supplied by oh-my-zsh libs) ---
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks
+setopt auto_cd auto_pushd pushd_ignore_dups interactive_comments
+
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list \
+  'm:{[:lower:][:upper:]-_}={[:upper:][:lower:]_-}' 'r:|=*' 'l:|=* r:|=*'
+
+# --- zinit bootstrap ---
+ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
+if [[ ! -d $ZINIT_HOME ]]; then
+  mkdir -p "${ZINIT_HOME:h}"
+  git clone --depth=1 https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+fi
+source "$ZINIT_HOME/zinit.zsh"
+
+# --- prompt ---
+zinit ice depth=1
+zinit light romkatv/powerlevel10k
+
+# --- oh-my-zsh pieces, loaded as snippets (git plugin needs the git lib) ---
+zinit snippet OMZL::git.zsh
+zinit snippet OMZP::git
+zinit snippet OMZP::extract
+
+# --- completions: fpath first, then compinit ---
+fpath=("$HOME/.zsh/Completion" "$fpath")
+zinit ice blockf
+zinit light zsh-users/zsh-completions
+autoload -Uz compinit && compinit
+
+# --- plugins that must load after compinit ---
+zinit light Aloxaf/fzf-tab                       # before autosuggestions/highlighting
+zinit light zsh-users/zsh-autosuggestions
+zinit light agkozak/zsh-z
+zinit light zdharma-continuum/fast-syntax-highlighting   # keep last
+
+# --- environment ---
+export PAGER='less'
+export LESS='-R'
+if [[ -n $SSH_CONNECTION ]]; then
+  export EDITOR='vim'
+else
+  export EDITOR='nvim'
+fi
+export VISUAL="$EDITOR"
+(( $+commands[sccache] )) && export RUSTC_WRAPPER=sccache
+
+# GPG agent doubles as the SSH agent ($TTY, not $(tty), is safe under p10k instant prompt)
+export GPG_TTY=$TTY
+if (( $+commands[gpgconf] )); then
+  export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
+  gpgconf --launch gpg-agent
+fi
+
+# --- tool integrations (all guarded) ---
+export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border'
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always {}'"
+export FZF_ALT_C_OPTS="--preview 'ls -la {}'"
+(( $+commands[fzf] ))    && source <(fzf --zsh)
+(( $+commands[just] ))   && source <(just --completions zsh)
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
+
+[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
+[[ -f "$HOME/.iterm2_shell_integration.zsh" ]] && source "$HOME/.iterm2_shell_integration.zsh"
+
+_tg="$HOME/.local/share/mise/installs/terragrunt/latest/bin/terragrunt"
+if [[ -x $_tg ]]; then
+  autoload -U +X bashcompinit && bashcompinit
+  complete -o nospace -C "$_tg" terragrunt
+fi
+unset _tg
+
+# --- aliases (defined after the OMZ git snippet so these win) ---
+alias ll='ls -la'
+alias la='ls -A'
+alias l='ls -CF'
+alias grep='grep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias egrep='egrep --color=auto'
+alias mkdir='mkdir -p'
+alias cp='cp -i'
+alias mv='mv -i'
+alias rm='rm -i'
+
+alias gs='git status'
+alias ga='git add'
+alias gc='git commit'
+alias gp='git push'
+alias gl='git log --oneline --graph --decorate'
+alias gd='git diff'
+alias gco='git checkout'
+alias gb='git branch'
+alias gba='git branch -a'
+
+alias c='clear'
+alias h='history'
+alias j='jobs -l'
+
+mkcd() {
+  mkdir -p "$1" && cd "$1"
+}
+
+# --- p10k config; run `p10k configure` to regenerate ---
+[[ -f "$HOME/.p10k.zsh" ]] && source "$HOME/.p10k.zsh"
+
+# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
