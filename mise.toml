@@ -16,6 +16,10 @@ zprofile = "shims"
 "~/.zshenv" = { source = "dotfiles/zshenv", mode = "symlink" }
 "~/.zshrc" = { source = "dotfiles/zshrc", mode = "symlink" }
 "~/.config/starship.toml" = { source = "dotfiles/config/starship.toml", mode = "symlink" }
+# WezTerm: per-file links, so runtime files WezTerm may add to ~/.config/wezterm
+# never land in the repository. keys.lua is loaded by wezterm.lua via require.
+"~/.config/wezterm/wezterm.lua" = { source = "dotfiles/config/wezterm/wezterm.lua", mode = "symlink" }
+"~/.config/wezterm/keys.lua" = { source = "dotfiles/config/wezterm/keys.lua", mode = "symlink" }
 
 [bootstrap.packages]
 "brew:git" = "latest"
@@ -34,10 +38,11 @@ zprofile = "shims"
 "brew:starship" = "latest"  # prompt, initialized at the end of dotfiles/zshrc
 # The starship config uses Nerd Font glyphs; the terminal font must be set to it.
 "brew-cask:font-fira-code-nerd-font" = "latest"
+"brew-cask:wezterm" = "latest"  # terminal; config in dotfiles/config/wezterm
 
 [tools]
 hk = "latest"
 
 [tasks.verify]
 description = "Verify the workstation baseline after bootstrap"
-run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && command -v fzf && command -v just && command -v bat && command -v eza && command -v starship && zsh -n ~/.zshrc && zsh -n ~/.zshenv && test -f ~/.config/starship.toml && test -d ~/.local/share/zinit/zinit.git && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version && starship --version | head -n 1"
+run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && command -v fzf && command -v just && command -v bat && command -v eza && command -v starship && command -v wezterm && zsh -n ~/.zshrc && zsh -n ~/.zshenv && test -f ~/.config/starship.toml && test -f ~/.config/wezterm/wezterm.lua && test -f ~/.config/wezterm/keys.lua && test -d ~/.local/share/zinit/zinit.git && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version && starship --version | head -n 1"
