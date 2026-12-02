@@ -103,7 +103,10 @@ table is the plan, not current behavior. Linux layers come later. See
 - Zsh: `~/.zshrc` and `~/.zshenv` (zinit plugins), with zinit cloned to
   `~/.local/share/zinit/zinit.git`;
 - the starship prompt and `~/.config/starship.toml`, plus FiraCode Nerd Font
-  for its glyphs (set it as the terminal font);
+  for its glyphs;
+- WezTerm and `~/.config/wezterm/` (`wezterm.lua`, `keys.lua`), already set to
+  FiraCode Nerd Font and Catppuccin Frappé to match Neovim. Leader is
+  Ctrl-Space; see the header of `dotfiles/config/wezterm/keys.lua`;
 - mise shims activation in `~/.zprofile`;
 - `hk` (active inside the checkout only, see above);
 - a `verify` task.
@@ -111,8 +114,8 @@ table is the plan, not current behavior. Linux layers come later. See
 Reviewed but **not yet deployed**: `dotfiles/gitconfig` and
 `dotfiles/gitignore_global` (see `docs/migration.md`, "Deferred").
 
-Still to review: global mise runtimes, WezTerm (including the terminal
-font setting), Neovim, SSH, GPG, macOS preferences, LaunchAgents, and the
+Still to review: global mise runtimes, Neovim, SSH, GPG, macOS
+preferences, LaunchAgents, and the
 larger Homebrew/application inventory.
 
 ## Design principles

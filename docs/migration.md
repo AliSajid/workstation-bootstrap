@@ -72,8 +72,8 @@ Oh My Zsh libs/plugins it needs as single-file snippets. The prompt stays
 - starship is installed by `brew:starship` and initialized as the last
   line of `.zshrc` (guarded on the command existing). Its config uses Nerd
   Font glyphs, so `brew-cask:font-fira-code-nerd-font` is installed too:
-  FiraCode Nerd Font is what the old WezTerm config used. The terminal must
-  still be set to that font (WezTerm config is not yet migrated).
+  FiraCode Nerd Font is what the old WezTerm config used, and the migrated
+  WezTerm config sets it (see "WezTerm" below).
 - `starship.toml.bak` (an older variant with commented-out jj modules) was
   not migrated; the live config already keeps the jj modules commented.
 - A Mac that already has `~/.config/starship.toml` as a regular file makes
@@ -123,9 +123,63 @@ removed. `git_develop_branch` still returns `next`.
   at those locations; deploying them as symlinks would clobber existing
   state. Revisit when the target is clean or the files are reconciled.
 
+## WezTerm
+
+Source: the live `~/.config/wezterm` on the validation Mac (its own Git
+repository, `AliSajid/wezterm`, last commit "redo the complete config for
+ultimate integration with neovim"). It is newer than the old-Mac snapshot
+in `migration_data/config/wezterm/`, which still had a hard-coded
+`/opt/homebrew` PATH override and no leader key.
+
+Deployed as `dotfiles/config/wezterm/{wezterm.lua,keys.lua}` ->
+`~/.config/wezterm/`, per-file symlinks (so WezTerm's runtime files never
+land in the repo). `brew-cask:wezterm` installs it.
+
+Cleanup while migrating:
+
+- `key_tables.lua` merged into `keys.lua`. Its copy-mode and search-mode
+  tables were WezTerm's defaults copied out verbatim (apart from redundant
+  Shift variants), so they were dropped; the defaults apply. Only the
+  custom `resize_pane` table remains.
+- Copy mode was unreachable (default bindings are disabled and nothing
+  bound `ActivateCopyMode`); added `Leader [`.
+- `Leader s` / `Leader v` were the reverse of Neovim's `:split` / `:vsplit`
+  (and of their own comments). Now `s` stacks panes and `v` places them side
+  by side, matching Neovim.
+- `Alt-s` ("save workspace and window") built the window-save action
+  without running it; it now performs both saves.
+- Removed: the Windows-only `launch_menu.lua` (launcher still lists
+  workspaces/domains), Windows process names in the close-confirmation
+  list, the `Alt-Shift-L` duplicate of `Leader f`, and the explicit
+  `JetBrains Mono` / `Noto Sans` fallbacks (WezTerm bundles fallbacks;
+  Noto Sans was never installed).
+- Color scheme `Catppuccin Frappé (Gogh)` -> built-in `Catppuccin Frappe`,
+  the same palette Neovim's `catppuccin-frappe` uses.
+- `update-right-status` -> `update-status` (the current event name).
+- Not migrated: `selene.toml`, `vim.toml` (Neovim lint settings that do not
+  apply to WezTerm) and `.stylua.toml` (format with
+  `stylua --indent-type Spaces --indent-width 2 --call-parentheses None`).
+- The resurrect.wezterm plugin is downloaded by WezTerm on first start
+  (runtime state, unpinned); saved sessions are not migrated.
+
+Neovim integration decisions (to finish in the Neovim migration):
+
+- Leader stays Ctrl-Space, which shadows Neovim's `<C-Space>` completion
+  (nvim-cmp in `nvim-kickstart`). Neovim's completion key will move.
+- Ctrl-h/j/k/l are unbound in WezTerm, so the shell keeps them and Neovim
+  uses them for window moves. Add smart-splits.nvim (or similar) in Neovim
+  so they continue into WezTerm panes at Neovim's edges via `wezterm cli`.
+  Shell panes keep using `Leader h/j/k/l`.
+- Starship's palette is `catppuccin_macchiato` while WezTerm and Neovim use
+  Frappé; left as-is.
+
+Existing machines: bootstrap refuses to replace the regular files in
+`~/.config/wezterm`. Review them, then run `mise bootstrap --force-dotfiles`.
+The old `key_tables.lua`, `launch_menu.lua`, and `.git` stay behind and must
+be removed by hand (`keys.lua` from this repo replaces the old require).
+
 ## To review later
 
-- WezTerm
 - Neovim
 - SSH configuration
 - GPG configuration
@@ -133,7 +187,6 @@ removed. `git_develop_branch` still returns `next`.
 - LaunchAgents
 - larger Homebrew application inventory
 - mise-managed development tools
-- fonts
 - repositories
 
 ## Migration rule
