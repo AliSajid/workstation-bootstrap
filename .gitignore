@@ -216,7 +216,3 @@ mise-cache/
 .opencode/cache/
 .opencode/tmp/
 .opencode/*.sqlite*
-~/.zinit/completions/
-~/.zinit/plugins/
-~/.zinit/polaris/
-~/.zinit/snippets/

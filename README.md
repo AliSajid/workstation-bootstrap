@@ -100,8 +100,10 @@ table is the plan, not current behavior. Linux layers come later. See
 ## What is managed today
 
 - a small CLI package baseline via Homebrew (`[bootstrap.packages]`);
-- Zsh: `~/.zshrc`, `~/.zshenv`, `~/.p10k.zsh` (zinit + powerlevel10k), with
-  zinit cloned to `~/.local/share/zinit/zinit.git`;
+- Zsh: `~/.zshrc` and `~/.zshenv` (zinit plugins), with zinit cloned to
+  `~/.local/share/zinit/zinit.git`;
+- the starship prompt and `~/.config/starship.toml`, plus FiraCode Nerd Font
+  for its glyphs (set it as the terminal font);
 - mise shims activation in `~/.zprofile`;
 - `hk` (active inside the checkout only, see above);
 - a `verify` task.
@@ -109,8 +111,8 @@ table is the plan, not current behavior. Linux layers come later. See
 Reviewed but **not yet deployed**: `dotfiles/gitconfig` and
 `dotfiles/gitignore_global` (see `docs/migration.md`, "Deferred").
 
-Still to review: global mise runtimes, WezTerm, Neovim, SSH, GPG, fonts
-(the prompt needs a Nerd Font), macOS preferences, LaunchAgents, and the
+Still to review: global mise runtimes, WezTerm (including the terminal
+font setting), Neovim, SSH, GPG, macOS preferences, LaunchAgents, and the
 larger Homebrew/application inventory.
 
 ## Design principles
