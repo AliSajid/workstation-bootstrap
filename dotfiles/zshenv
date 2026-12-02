@@ -12,3 +12,7 @@ path=("$HOME/.local/bin" ${path[@]})
 if [[ -f "$HOME/.cargo/env" ]]; then
   . "$HOME/.cargo/env"
 fi
+
+# Make XDG-aware CLIs (lazygit, k9s, ...) use ~/.config instead of
+# ~/Library/Application Support on macOS.
+export XDG_CONFIG_HOME="$HOME/.config"

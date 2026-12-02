@@ -15,6 +15,7 @@ zprofile = "shims"
 [dotfiles]
 "~/.zshenv" = { source = "dotfiles/zshenv", mode = "symlink" }
 "~/.zshrc" = { source = "dotfiles/zshrc", mode = "symlink" }
+"~/.config/starship.toml" = { source = "dotfiles/config/starship.toml", mode = "symlink" }
 
 [bootstrap.packages]
 "brew:git" = "latest"
@@ -29,10 +30,14 @@ zprofile = "shims"
 "brew:fzf" = "latest"
 "brew:just" = "latest"
 "brew:bat" = "latest"
+"brew:eza" = "latest"  # backs the ls/l/ll/la aliases in dotfiles/zshrc
+"brew:starship" = "latest"  # prompt, initialized at the end of dotfiles/zshrc
+# The starship config uses Nerd Font glyphs; the terminal font must be set to it.
+"brew-cask:font-fira-code-nerd-font" = "latest"
 
 [tools]
 hk = "latest"
 
 [tasks.verify]
 description = "Verify the workstation baseline after bootstrap"
-run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && command -v fzf && command -v just && command -v bat && zsh -n ~/.zshrc && zsh -n ~/.zshenv && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version"
+run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && command -v fzf && command -v just && command -v bat && command -v eza && command -v starship && zsh -n ~/.zshrc && zsh -n ~/.zshenv && test -f ~/.config/starship.toml && test -d ~/.local/share/zinit/zinit.git && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version && starship --version | head -n 1"

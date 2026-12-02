@@ -41,9 +41,9 @@ Use `$HOME`, `~`, or paths relative to the repository instead.
   These are required by the already-migrated `dotfiles/gitconfig`, so
   the baseline installs them even though they were not in the original
   six-package baseline.
-- Zsh configuration (`dotfiles/zshrc`, `dotfiles/zshenv`,
-  `dotfiles/p10k.zsh`), deployed as symlinks via the native `[dotfiles]`
-  resource. See "Zsh" below.
+- Zsh configuration (`dotfiles/zshrc`, `dotfiles/zshenv`) and the
+  starship prompt config (`dotfiles/config/starship.toml`), deployed as
+  symlinks via the native `[dotfiles]` resource. See "Zsh" below.
 
 ## Zsh
 
@@ -51,14 +51,16 @@ Source: `migration_data/zsh-config/zsh_combined.txt` (old `.zshenv`,
 `.zshrc`, and Oh My Zsh `custom/aliases.zsh` / `custom/custom_vars.zsh`).
 
 The previous Mac used the Oh My Zsh framework with a starship prompt. The
-new configuration uses **zinit** with **powerlevel10k** and loads only the
-Oh My Zsh libs/plugins it needs as single-file snippets. This was a
-deliberate framework and prompt change, not a raw copy.
+new configuration replaces the framework with **zinit** and loads only the
+Oh My Zsh libs/plugins it needs as single-file snippets. The prompt stays
+**starship**, with the old `~/.config/starship.toml` migrated unchanged.
+(A brief switch to powerlevel10k was reverted: starship is the prompt.)
 
 ### Deployment and ownership
 
 - `dotfiles/zshrc` -> `~/.zshrc`, `dotfiles/zshenv` -> `~/.zshenv`,
-  `dotfiles/p10k.zsh` -> `~/.p10k.zsh`, all symlinks.
+  `dotfiles/config/starship.toml` -> `~/.config/starship.toml`, all
+  symlinks.
 - zinit is cloned by `[bootstrap.repos]` to
   `~/.local/share/zinit/zinit.git` (zinit's default, outside the repo).
   `.zshrc` falls back to cloning it if a shell starts before bootstrap.
@@ -67,8 +69,16 @@ deliberate framework and prompt change, not a raw copy.
   manages the shims block in `~/.zprofile` (`zprofile = "shims"`).
 - `~/.zshenv` stays minimal: `~/.local/bin` on PATH (for mise),
   `XDG_CONFIG_HOME`, and cargo's env.
-- `p10k.zsh` is wizard output (nerdfont-v3 mode), so the terminal needs a
-  Nerd Font; fonts are not yet managed here.
+- starship is installed by `brew:starship` and initialized as the last
+  line of `.zshrc` (guarded on the command existing). Its config uses Nerd
+  Font glyphs, so `brew-cask:font-fira-code-nerd-font` is installed too:
+  FiraCode Nerd Font is what the old WezTerm config used. The terminal must
+  still be set to that font (WezTerm config is not yet migrated).
+- `starship.toml.bak` (an older variant with commented-out jj modules) was
+  not migrated; the live config already keeps the jj modules commented.
+- A Mac that already has `~/.config/starship.toml` as a regular file makes
+  bootstrap refuse to replace it. Compare it with the repo copy, then run
+  `mise bootstrap --force-dotfiles` once if nothing local needs keeping.
 
 ### Old -> new mapping
 
@@ -79,7 +89,7 @@ deliberate framework and prompt change, not a raw copy.
 | plugin `z` | `agkozak/zsh-z` (same `~/.z` data file) |
 | plugin `rust` | dropped; `rustup`/`cargo` completions come from Homebrew site-functions (added to `fpath` by `OMZP::brew`) |
 | plugin `ssh-agent` (with `agent-forwarding yes`) | dropped: gpg-agent is the SSH agent, and global forwarding is not wanted |
-| plugins `starship`, `aliases`, `mise` | p10k; aliases ported inline; `mise activate` |
+| plugins `starship`, `aliases`, `mise` | `starship init zsh`; aliases ported inline; `mise activate` |
 | `zsh-syntax-highlighting` | `fast-syntax-highlighting`; `fzf-tab` added |
 | `ENABLE_CORRECTION`, `HYPHEN_INSENSITIVE` | `setopt correct`, completion `matcher-list` |
 | `alias X='$(brew --prefix)/bin/Y'` | `alias X=Y`, each defined only if `Y` is installed |

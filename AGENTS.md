@@ -64,7 +64,7 @@ Implement layers as mise config environments, one file per layer in the global c
 
 | Layer | File | Purpose |
 | --- | --- | --- |
-| base | `config.toml` | Always loaded. Shell (zsh/zinit/p10k), Git, core CLI tools, mise activation, verification. Must be useful on its own. |
+| base | `config.toml` | Always loaded. Shell (zsh/zinit/starship), Git, core CLI tools, mise activation, verification. Must be useful on its own. |
 | role add-ons | `config.<role>.toml` | Opt-in capability, e.g. `dev` (global default runtimes and dev CLIs), `datasci` (R, Quarto, …), `cloud` (k8s/cloud CLIs), `gaming`/`media` (GUI apps). |
 | platform | `config.macos.toml`, later `config.linux.toml` | Only if `os` conditions inside base become unwieldy. Platform envs can be loaded automatically with `auto_env = true` in `miserc.toml`. Check that setting's status on the installed version first. |
 | machine-local | `miserc.local.toml`, `config.local.toml` | Untracked. Selects layers (`env = [...]`) and holds per-machine overrides. Never committed. |
@@ -132,8 +132,8 @@ For straightforward, reversible tasks, proceed without asking for approval at ev
 
 ### Zsh (base layer)
 
-- zinit is the only plugin manager and powerlevel10k the only prompt. The Oh My Zsh framework is not installed; individual Oh My Zsh libs/plugins are loaded as zinit snippets (`OMZL::`/`OMZP::`). Do not replace zinit or the prompt, reintroduce the Oh My Zsh framework, or stack frameworks/prompts without a task-specific reason and an inventory of the features actually used.
-- `dotfiles/zshrc` → `~/.zshrc`, `dotfiles/zshenv` → `~/.zshenv`, `dotfiles/p10k.zsh` → `~/.p10k.zsh` (symlinks via `[dotfiles]`). zinit is cloned by `[bootstrap.repos]` to `~/.local/share/zinit/zinit.git`, outside this repository. Never point it at a path inside the repo. Plugins are runtime state downloaded by zinit, not tracked files.
+- zinit is the only plugin manager and starship the only prompt (powerlevel10k is deliberately not used). The Oh My Zsh framework is not installed; individual Oh My Zsh libs/plugins are loaded as zinit snippets (`OMZL::`/`OMZP::`). Do not replace zinit or the prompt, reintroduce the Oh My Zsh framework, or stack frameworks/prompts without a task-specific reason and an inventory of the features actually used.
+- `dotfiles/zshrc` → `~/.zshrc`, `dotfiles/zshenv` → `~/.zshenv`, `dotfiles/config/starship.toml` → `~/.config/starship.toml` (symlinks via `[dotfiles]`). starship is initialized as the last line of `.zshrc`; its config needs a Nerd Font (FiraCode Nerd Font, installed by base). zinit is cloned by `[bootstrap.repos]` to `~/.local/share/zinit/zinit.git`, outside this repository. Never point it at a path inside the repo. Plugins are runtime state downloaded by zinit, not tracked files.
 - Guard optional tool integrations and aliases in `.zshrc` on the command existing (`(( $+commands[tool] ))`). That way a machine without a given layer, or a fresh machine mid-bootstrap, still starts a clean shell. Layer-specific shell setup must degrade gracefully when the layer isn't selected.
 - `.zshrc` contains `mise activate zsh`; do not also ask mise to edit `.zshrc`. `[bootstrap.mise_shell_activate]` manages only the shims block in `~/.zprofile`. Keep `.zshenv` minimal; no interactive setup there.
 - `docs/migration.md` records the old-to-new zsh mapping and what was deliberately left out.
@@ -159,7 +159,7 @@ The repository-root `migration_data/` directory is a local-only snapshot of the 
 - **Shell:** `zsh-config/zsh_combined.txt` has been migrated (base). See `docs/migration.md` before revisiting. Deferred items, such as the `NVIM_APPNAME` aliases, belong to their own tasks.
 - **Git:** `gitconfig`, `gitignore_global`, Git CLI/system outputs (base).
 - **mise:** `mise-config.toml`, `mise-settings.toml`, `mise-tools.txt`, plus the live unmanaged `~/.config/mise/config.toml`. Global runtimes → `dev` (or a narrower role layer such as `datasci` for R/Quarto). mise `[settings]` that every machine needs → base. Compare before merging; don't blindly replace current config with an old dump.
-- **Terminal/editor:** `config/wezterm/`, `config/nvim-kickstart/`, `config/nvim-nvchad/`, `config/alacritty/`, `config/tmux/`, `config/zellij/`, `config/bat/`. Determine which alternatives are actually used before adopting them. `starship.toml` is superseded by powerlevel10k; don't migrate it.
+- **Terminal/editor:** `config/wezterm/`, `config/nvim-kickstart/`, `config/nvim-nvchad/`, `config/alacritty/`, `config/tmux/`, `config/zellij/`, `config/bat/`. Determine which alternatives are actually used before adopting them. `starship.toml` is already migrated to `dotfiles/config/starship.toml`.
 - **Developer CLI tools:** `config/jj/`, `config/gh/` (config only, never `hosts.yml`), `config/k9s/` (→ `cloud`), `config/lazygit/`, `config/nushell/`, `config/clojure/`. Review each for credentials, local paths, and machine assumptions.
 - **Applications/packages:** `Brewfile.old` (about 290 formulae, 37 casks, 12 taps, 9 VS Code extensions), `applications.txt`, `brew-services.txt`, `mise-tools.txt`. Reconcile duplicates, abandoned tools, GUI apps, runtimes, and services, and sort survivors into layers. Do not turn every observed installation or running service into desired state. Migrate one coherent group per task.
 - **macOS behavior:** `mac-defaults.txt`, `mac-default-domains.txt`, launch-agent/daemon inventories are observations, not commands to replay. Add only intentional settings, one coherent group at a time, conditioned to macOS, with documentation.
