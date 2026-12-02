@@ -14,10 +14,12 @@ workstation; role layers and Linux support are planned (see
 
 ## Bootstrap a fresh Mac
 
-1. Install mise (requires mise 2026.9.12 or newer, see `min_version` in
-   `mise.toml`):
+1. Install the Xcode Command Line Tools (C compiler and `make`, needed for
+   Neovim's treesitter parsers and source builds), then mise (2026.9.12 or
+   newer, see `min_version` in `mise.toml`):
 
    ```sh
+   xcode-select --install
    curl https://mise.run | sh
    ~/.local/bin/mise --version
    ```
@@ -107,6 +109,9 @@ table is the plan, not current behavior. Linux layers come later. See
 - WezTerm and `~/.config/wezterm/` (`wezterm.lua`, `keys.lua`), already set to
   FiraCode Nerd Font and Catppuccin Frappé to match Neovim. Leader is
   Ctrl-Space; see the header of `dotfiles/config/wezterm/keys.lua`;
+- Neovim: config cloned from `AliSajid/asimami.nvim` to `~/.config/nvim`,
+  with `tree-sitter-cli` and `lazygit`; Ctrl-h/j/k/l move across Neovim
+  windows and WezTerm panes;
 - mise shims activation in `~/.zprofile`;
 - `hk` (active inside the checkout only, see above);
 - a `verify` task.
@@ -114,7 +119,7 @@ table is the plan, not current behavior. Linux layers come later. See
 Reviewed but **not yet deployed**: `dotfiles/gitconfig` and
 `dotfiles/gitignore_global` (see `docs/migration.md`, "Deferred").
 
-Still to review: global mise runtimes, Neovim, SSH, GPG, macOS
+Still to review: global mise runtimes, SSH, GPG, macOS
 preferences, LaunchAgents, and the
 larger Homebrew/application inventory.
 

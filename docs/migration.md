@@ -106,8 +106,9 @@ removed. `git_develop_branch` still returns `next`.
 
 - `alias rm='rm -rv'` (recursive by default). Kept `rm -i` instead.
 - `alias ctags=...`: Homebrew's `ctags` already wins on PATH.
-- `NVIM_APPNAME=nvim-kickstart` and the `vim`/`vimdiff`/`nvimc` aliases:
-  deferred to the Neovim migration. Until then `nvim` uses `~/.config/nvim`.
+- `NVIM_APPNAME=nvim-kickstart` and the `nvimc` (NvChad) alias: the
+  Neovim config now lives at the default `~/.config/nvim`, so no app name
+  is needed (see "Neovim"). `vim`/`vimdiff` are plain aliases for `nvim`.
 - PATH entries for Homebrew `llvm`, `/usr/local/sbin`, and texlive 2026
   (machine-specific), and the legacy Android `tools` dirs.
 - `ZSH_COMPDUMP` (it referenced an undefined `$ZDOTDIR`).
@@ -162,14 +163,13 @@ Cleanup while migrating:
 - The resurrect.wezterm plugin is downloaded by WezTerm on first start
   (runtime state, unpinned); saved sessions are not migrated.
 
-Neovim integration decisions (to finish in the Neovim migration):
+WezTerm/Neovim key contract (implemented on both sides; see "Neovim"):
 
-- Leader stays Ctrl-Space, which shadows Neovim's `<C-Space>` completion
-  (nvim-cmp in `nvim-kickstart`). Neovim's completion key will move.
-- Ctrl-h/j/k/l are unbound in WezTerm, so the shell keeps them and Neovim
-  uses them for window moves. Add smart-splits.nvim (or similar) in Neovim
-  so they continue into WezTerm panes at Neovim's edges via `wezterm cli`.
-  Shell panes keep using `Leader h/j/k/l`.
+- Leader stays Ctrl-Space, which shadows Neovim's `<C-Space>`. Neovim opens
+  completion with `<C-n>` instead.
+- Ctrl-h/j/k/l are unbound in WezTerm, so the shell keeps them. In Neovim,
+  smart-splits.nvim maps them and continues into WezTerm panes at Neovim's
+  edges via `wezterm cli`. Shell panes use `Leader h/j/k/l`.
 - Starship's palette is `catppuccin_macchiato` while WezTerm and Neovim use
   Frappé; left as-is.
 
@@ -178,9 +178,53 @@ Existing machines: bootstrap refuses to replace the regular files in
 The old `key_tables.lua`, `launch_menu.lua`, and `.git` stay behind and must
 be removed by hand (`keys.lua` from this repo replaces the old require).
 
+## Neovim
+
+The Neovim config stays in its own repository,
+[`AliSajid/asimami.nvim`](https://github.com/AliSajid/asimami.nvim)
+(a kickstart.nvim derivative), cloned by `[bootstrap.repos]` to
+`~/.config/nvim`. It is not vendored here: it has its own history and CI.
+
+Version chosen: the newest work, which existed only on the validation
+Mac as `~/.config/nvim-config.zip` (unpushed). It continues the
+`neovim/agent-backed-migration` branch: lazy.nvim replaced by Neovim
+0.12's built-in `vim.pack` (lockfile `nvim-pack-lock.json`) and
+`lua/custom` renamed to `lua/asimami`. It was committed onto that branch,
+keeping `after/queries` and the repo's dotfiles, which the zip lacked.
+Not chosen: the `personal` branch (lazy.nvim, what the old Mac ran) and
+its uncommitted edits in `migration_data/` (`R_app = 'arf'`, lockfile).
+
+Changes made for this workstation (in asimami.nvim):
+
+- smart-splits.nvim owns Ctrl-h/j/k/l (WezTerm contract above);
+- completion is opened with `<C-n>`; `<C-Space>` kept for other terminals.
+
+Bootstrap provides `neovim`, `tree-sitter-cli` (nvim-treesitter's main
+branch compiles parsers with it, plus a C compiler from the Xcode Command
+Line Tools), `lazygit`, `ripgrep`, and `fd`. The default app name is used,
+so `NVIM_APPNAME` must not be set; the old `nvim-kickstart` data dirs are
+not reused.
+
+Verified headless with isolated XDG dirs: 75 plugins install, the
+`catppuccin-frappe` colorscheme loads, no startup errors, Ctrl-h/j/k/l
+resolve to smart-splits.
+
+Known gaps:
+
+- Mason installs ~55 LSP servers/tools on first start. `bacon-ls`, `nil`,
+  `haskell-debug-adapter`, and `shellharden` fail to build without the
+  Rust/Nix/Haskell toolchains; many others need node/python/go, which the
+  `dev` layer (global runtimes) will provide.
+- `telescope-fzf-native` needs a `make` build step that `vim.pack` does not
+  run; telescope falls back silently.
+- `arf`/`radian` (R console for R.nvim) belong to a future `datasci` layer.
+- `ref` tracks the `neovim/agent-backed-migration` branch. Once it is merged
+  into `personal`, point `ref` there.
+- NvChad (`config/nvim-nvchad`, alias `nvimc`) was an alternative and is not
+  migrated.
+
 ## To review later
 
-- Neovim
 - SSH configuration
 - GPG configuration
 - macOS preferences
