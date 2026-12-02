@@ -41,59 +41,70 @@ Use `$HOME`, `~`, or paths relative to the repository instead.
   These are required by the already-migrated `dotfiles/gitconfig`, so
   the baseline installs them even though they were not in the original
   six-package baseline.
-- Zsh configuration (`dotfiles/.zshrc`, `dotfiles/.zshenv`), deployed
-  as symlinks via the native `[dotfiles]` resource. See "Zsh" below.
+- Zsh configuration (`dotfiles/zshrc`, `dotfiles/zshenv`,
+  `dotfiles/p10k.zsh`), deployed as symlinks via the native `[dotfiles]`
+  resource. See "Zsh" below.
 
 ## Zsh
 
-The previous Mac used Oh My Zsh. The new configuration migrates to
-**zinit** (light-mode) and drops the Oh My Zsh framework. This is a
-deliberate framework change, not a raw copy of the old `.zshrc`.
+Source: `migration_data/zsh-config/zsh_combined.txt` (old `.zshenv`,
+`.zshrc`, and Oh My Zsh `custom/aliases.zsh` / `custom/custom_vars.zsh`).
+
+The previous Mac used the Oh My Zsh framework with a starship prompt. The
+new configuration uses **zinit** with **powerlevel10k** and loads only the
+Oh My Zsh libs/plugins it needs as single-file snippets. This was a
+deliberate framework and prompt change, not a raw copy.
 
 ### Deployment and ownership
 
-- `dotfiles/.zshrc` and `dotfiles/.zshenv` are the single source of
-  truth and are deployed as symlinks by the native `[dotfiles]`
-  resource (`mode = "symlink"`).
-- `zinit` itself is installed by `[bootstrap.repos]`
-  (`~/.zinit` from `zdharma-continuum/zinit`, ref `main`), which runs
-  before dotfiles in the bootstrap order. The `.zshrc` also self-bootstraps
-  zinit so the shell works even before mise has cloned it.
-- `zshrc = "activate"` was removed from `[bootstrap.mise_shell_activate]`
-  because the whole `.zshrc` is now a managed dotfile; mise activation is
-  baked into `dotfiles/.zshrc` instead (`eval "$(mise activate zsh)"`,
-  guarded). `zprofile = "shims"` is kept.
+- `dotfiles/zshrc` -> `~/.zshrc`, `dotfiles/zshenv` -> `~/.zshenv`,
+  `dotfiles/p10k.zsh` -> `~/.p10k.zsh`, all symlinks.
+- zinit is cloned by `[bootstrap.repos]` to
+  `~/.local/share/zinit/zinit.git` (zinit's default, outside the repo).
+  `.zshrc` falls back to cloning it if a shell starts before bootstrap.
+  Plugins and snippets are downloaded by zinit on first interactive start.
+- mise activation is in `dotfiles/zshrc` (`mise activate zsh`); mise only
+  manages the shims block in `~/.zprofile` (`zprofile = "shims"`).
+- `~/.zshenv` stays minimal: `~/.local/bin` on PATH (for mise),
+  `XDG_CONFIG_HOME`, and cargo's env.
+- `p10k.zsh` is wizard output (nerdfont-v3 mode), so the terminal needs a
+  Nerd Font; fonts are not yet managed here.
 
-### Plugin mapping
+### Old -> new mapping
 
-- Oh My Zsh plugins are loaded through the `omzplugins/` prefix without
-  sourcing the full framework: `git`, `z`, `python`, `rust`, `terraform`,
-  `ssh-agent`, `brew`, `macos`.
-- Dropped: `aliases` (ported inline), `starship` (now via `eval`),
-  `mise` (now via `eval`).
-- Custom plugins via zinit: `zsh-users/zsh-autosuggestions`,
-  `zsh-users/zsh-syntax-highlighting` (loaded last), `mroth/evalcache`.
-- `zstyle :omz:plugins:ssh-agent agent-forwarding yes` is set before the
-  ssh-agent plugin loads.
-- Completion order: omzplugins → `fpath` + `compinit` → syntax
-  highlighting last.
+| Old (Oh My Zsh) | New |
+| --- | --- |
+| framework libs | `OMZL::git`, `OMZL::key-bindings`, `OMZL::directories` + explicit `setopt`/`zstyle` |
+| plugins `git`, `python`, `terraform`, `brew`, `macos` | `OMZP::` snippets (`macos` also fetches its `music`/`spotify` files) |
+| plugin `z` | `agkozak/zsh-z` (same `~/.z` data file) |
+| plugin `rust` | dropped; `rustup`/`cargo` completions come from Homebrew site-functions (added to `fpath` by `OMZP::brew`) |
+| plugin `ssh-agent` (with `agent-forwarding yes`) | dropped: gpg-agent is the SSH agent, and global forwarding is not wanted |
+| plugins `starship`, `aliases`, `mise` | p10k; aliases ported inline; `mise activate` |
+| `zsh-syntax-highlighting` | `fast-syntax-highlighting`; `fzf-tab` added |
+| `ENABLE_CORRECTION`, `HYPHEN_INSENSITIVE` | `setopt correct`, completion `matcher-list` |
+| `alias X='$(brew --prefix)/bin/Y'` | `alias X=Y`, each defined only if `Y` is installed |
+| granted `assume` alias + `fpath` | guarded alias; `$HOME/.granted/...` fpath entries if present |
+| terragrunt `complete -C /Users/aimami/...` | `complete -C terragrunt` (found on PATH, so mise versions work); also terraform |
+| `ANDROID_HOME`, `NDK_HOME=$(ls ...)` | set only if `~/Library/Android/sdk` exists; newest NDK picked by glob |
+| `/Users/aimami/.bun/_bun` | `$HOME/.bun/_bun` |
 
-### Removed old-machine paths
+Plugin git aliases (`gst`, `gl` = `git pull`, ...) are used as Oh My Zsh
+defines them; a hand-written set that changed `gl` to `git log` was
+removed. `git_develop_branch` still returns `next`.
 
-- `fpath` entries under `/Users/asimami/.granted/...` and the
-  `alias assume="source assume"` line (granted tooling, not portable).
-- `PATH` entries for `llvm`, `/usr/local/sbin`, and `texlive`
-  (machine-specific, not part of the baseline).
-- The `ZSH_COMPDUMP` line referenced an undefined `$ZDOTDIR`; removed.
-- The hard-coded `/Users/aimami/.bun/_bun` and
-  `/Users/aimami/.local/share/mise/.../terragrunt` lines were removed;
-  mise activation now provides terragrunt completions.
+### Intentionally not migrated
 
-### Portable PATH
-
-`$GOPATH/bin:$HOME/.local/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/tools:$ANDROID_HOME/tools/bin:$ANDROID_HOME/platform-tools:$HOME/bin:$PATH`,
-with `GOPATH=$HOME/experiments/go` and `ANDROID_HOME=$HOME/Library/Android/sdk`.
-The legacy Android `tools`/`tools/bin` entries are kept for compatibility.
+- `alias rm='rm -rv'` (recursive by default). Kept `rm -i` instead.
+- `alias ctags=...`: Homebrew's `ctags` already wins on PATH.
+- `NVIM_APPNAME=nvim-kickstart` and the `vim`/`vimdiff`/`nvimc` aliases:
+  deferred to the Neovim migration. Until then `nvim` uses `~/.config/nvim`.
+- PATH entries for Homebrew `llvm`, `/usr/local/sbin`, and texlive 2026
+  (machine-specific), and the legacy Android `tools` dirs.
+- `ZSH_COMPDUMP` (it referenced an undefined `$ZDOTDIR`).
+- Optional tools used by aliases (`bottom`, `prettyping`, `tldr`, `arf`,
+  `direnv`, `sccache`, `granted`) are not installed by the baseline yet;
+  the aliases are inert until they are. Only `eza` was added.
+- The Homebrew `shellenv` line in `~/.zprofile` is still unmanaged.
 
 ### Deferred
 
