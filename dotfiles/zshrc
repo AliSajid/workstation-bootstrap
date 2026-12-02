@@ -134,6 +134,7 @@ if (( $+commands[eza] )); then
 else
   alias ll='ls -la' la='ls -A' l='ls -CF'
 fi
+(( $+commands[nvim] ))       && alias vim='nvim' vimdiff='nvim -d'
 (( $+commands[bat] ))        && alias cat='bat'
 (( $+commands[fd] ))         && alias find='fd'
 (( $+commands[btm] ))        && alias top='btm'
