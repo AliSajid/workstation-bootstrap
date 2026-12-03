@@ -41,59 +41,81 @@ Use `$HOME`, `~`, or paths relative to the repository instead.
   These are required by the already-migrated `dotfiles/gitconfig`, so
   the baseline installs them even though they were not in the original
   six-package baseline.
-- Zsh configuration (`dotfiles/.zshrc`, `dotfiles/.zshenv`), deployed
-  as symlinks via the native `[dotfiles]` resource. See "Zsh" below.
+- Zsh configuration (`dotfiles/zshrc`, `dotfiles/zshenv`) and the
+  starship prompt config (`dotfiles/config/starship.toml`), deployed as
+  symlinks via the native `[dotfiles]` resource. See "Zsh" below.
 
 ## Zsh
 
-The previous Mac used Oh My Zsh. The new configuration migrates to
-**zinit** (light-mode) and drops the Oh My Zsh framework. This is a
-deliberate framework change, not a raw copy of the old `.zshrc`.
+Source: `migration_data/zsh-config/zsh_combined.txt` (old `.zshenv`,
+`.zshrc`, and Oh My Zsh `custom/aliases.zsh` / `custom/custom_vars.zsh`).
+
+The previous Mac used the Oh My Zsh framework with a starship prompt. The
+new configuration replaces the framework with **zinit** and loads only the
+Oh My Zsh libs/plugins it needs as single-file snippets. The prompt stays
+**starship**, with the old `~/.config/starship.toml` migrated unchanged.
+(A brief switch to powerlevel10k was reverted: starship is the prompt.)
 
 ### Deployment and ownership
 
-- `dotfiles/.zshrc` and `dotfiles/.zshenv` are the single source of
-  truth and are deployed as symlinks by the native `[dotfiles]`
-  resource (`mode = "symlink"`).
-- `zinit` itself is installed by `[bootstrap.repos]`
-  (`~/.zinit` from `zdharma-continuum/zinit`, ref `main`), which runs
-  before dotfiles in the bootstrap order. The `.zshrc` also self-bootstraps
-  zinit so the shell works even before mise has cloned it.
-- `zshrc = "activate"` was removed from `[bootstrap.mise_shell_activate]`
-  because the whole `.zshrc` is now a managed dotfile; mise activation is
-  baked into `dotfiles/.zshrc` instead (`eval "$(mise activate zsh)"`,
-  guarded). `zprofile = "shims"` is kept.
+- `dotfiles/zshrc` -> `~/.zshrc`, `dotfiles/zshenv` -> `~/.zshenv`,
+  `dotfiles/config/starship.toml` -> `~/.config/starship.toml`, all
+  symlinks.
+- zinit is cloned by `[bootstrap.repos]` to
+  `~/.local/share/zinit/zinit.git` (zinit's default, outside the repo).
+  `.zshrc` falls back to cloning it if a shell starts before bootstrap.
+  Plugins and snippets are downloaded by zinit on first interactive start.
+- mise activation is in `dotfiles/zshrc` (`mise activate zsh`); mise only
+  manages the shims block in `~/.zprofile` (`zprofile = "shims"`).
+- `~/.zshenv` stays minimal: `~/.local/bin` on PATH (for mise),
+  `XDG_CONFIG_HOME`, and cargo's env.
+- starship is installed by `brew:starship` and initialized as the last
+  line of `.zshrc` (guarded on the command existing). Its config uses Nerd
+  Font glyphs, so `brew-cask:font-fira-code-nerd-font` is installed too:
+  FiraCode Nerd Font is what the old WezTerm config used, and the migrated
+  WezTerm config sets it (see "WezTerm" below).
+- `starship.toml.bak` (an older variant with commented-out jj modules) was
+  not migrated; the live config already keeps the jj modules commented.
+- A Mac that already has `~/.config/starship.toml` as a regular file makes
+  bootstrap refuse to replace it. Compare it with the repo copy, then run
+  `mise bootstrap --force-dotfiles` once if nothing local needs keeping.
 
-### Plugin mapping
+### Old -> new mapping
 
-- Oh My Zsh plugins are loaded through the `omzplugins/` prefix without
-  sourcing the full framework: `git`, `z`, `python`, `rust`, `terraform`,
-  `ssh-agent`, `brew`, `macos`.
-- Dropped: `aliases` (ported inline), `starship` (now via `eval`),
-  `mise` (now via `eval`).
-- Custom plugins via zinit: `zsh-users/zsh-autosuggestions`,
-  `zsh-users/zsh-syntax-highlighting` (loaded last), `mroth/evalcache`.
-- `zstyle :omz:plugins:ssh-agent agent-forwarding yes` is set before the
-  ssh-agent plugin loads.
-- Completion order: omzplugins → `fpath` + `compinit` → syntax
-  highlighting last.
+| Old (Oh My Zsh) | New |
+| --- | --- |
+| framework libs | `OMZL::git`, `OMZL::key-bindings`, `OMZL::directories` + explicit `setopt`/`zstyle` |
+| plugins `git`, `python`, `terraform`, `brew`, `macos` | `OMZP::` snippets (`macos` also fetches its `music`/`spotify` files) |
+| plugin `z` | `agkozak/zsh-z` (same `~/.z` data file) |
+| plugin `rust` | dropped; `rustup`/`cargo` completions come from Homebrew site-functions (added to `fpath` by `OMZP::brew`) |
+| plugin `ssh-agent` (with `agent-forwarding yes`) | dropped: gpg-agent is the SSH agent, and global forwarding is not wanted |
+| plugins `starship`, `aliases`, `mise` | `starship init zsh`; aliases ported inline; `mise activate` |
+| `zsh-syntax-highlighting` | `fast-syntax-highlighting`; `fzf-tab` added |
+| `ENABLE_CORRECTION`, `HYPHEN_INSENSITIVE` | `setopt correct`, completion `matcher-list` |
+| `alias X='$(brew --prefix)/bin/Y'` | `alias X=Y`, each defined only if `Y` is installed |
+| granted `assume` alias + `fpath` | guarded alias; `$HOME/.granted/...` fpath entries if present |
+| terragrunt `complete -C /Users/aimami/...` | `complete -C terragrunt` (found on PATH, so mise versions work); also terraform |
+| `ANDROID_HOME`, `NDK_HOME=$(ls ...)` | set only if `~/Library/Android/sdk` exists; newest NDK picked by glob |
+| `/Users/aimami/.bun/_bun` | `$HOME/.bun/_bun` |
 
-### Removed old-machine paths
+Plugin git aliases (`gst`, `gl` = `git pull`, ...) are used as Oh My Zsh
+defines them; a hand-written set that changed `gl` to `git log` was
+removed. `git_develop_branch` still returns `next`.
 
-- `fpath` entries under `/Users/asimami/.granted/...` and the
-  `alias assume="source assume"` line (granted tooling, not portable).
-- `PATH` entries for `llvm`, `/usr/local/sbin`, and `texlive`
-  (machine-specific, not part of the baseline).
-- The `ZSH_COMPDUMP` line referenced an undefined `$ZDOTDIR`; removed.
-- The hard-coded `/Users/aimami/.bun/_bun` and
-  `/Users/aimami/.local/share/mise/.../terragrunt` lines were removed;
-  mise activation now provides terragrunt completions.
+### Intentionally not migrated
 
-### Portable PATH
-
-`$GOPATH/bin:$HOME/.local/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/tools:$ANDROID_HOME/tools/bin:$ANDROID_HOME/platform-tools:$HOME/bin:$PATH`,
-with `GOPATH=$HOME/experiments/go` and `ANDROID_HOME=$HOME/Library/Android/sdk`.
-The legacy Android `tools`/`tools/bin` entries are kept for compatibility.
+- `alias rm='rm -rv'` (recursive by default). Kept `rm -i` instead.
+- `alias ctags=...`: Homebrew's `ctags` already wins on PATH.
+- `NVIM_APPNAME=nvim-kickstart` and the `nvimc` (NvChad) alias: the
+  Neovim config now lives at the default `~/.config/nvim`, so no app name
+  is needed (see "Neovim"). `vim`/`vimdiff` are plain aliases for `nvim`.
+- PATH entries for Homebrew `llvm`, `/usr/local/sbin`, and texlive 2026
+  (machine-specific), and the legacy Android `tools` dirs.
+- `ZSH_COMPDUMP` (it referenced an undefined `$ZDOTDIR`).
+- Optional tools used by aliases (`bottom`, `prettyping`, `tldr`, `arf`,
+  `direnv`, `sccache`, `granted`) are not installed by the baseline yet;
+  the aliases are inert until they are. Only `eza` was added.
+- The Homebrew `shellenv` line in `~/.zprofile` is still unmanaged.
 
 ### Deferred
 
@@ -102,17 +124,113 @@ The legacy Android `tools`/`tools/bin` entries are kept for compatibility.
   at those locations; deploying them as symlinks would clobber existing
   state. Revisit when the target is clean or the files are reconciled.
 
+## WezTerm
+
+Source: the live `~/.config/wezterm` on the validation Mac (its own Git
+repository, `AliSajid/wezterm`, last commit "redo the complete config for
+ultimate integration with neovim"). It is newer than the old-Mac snapshot
+in `migration_data/config/wezterm/`, which still had a hard-coded
+`/opt/homebrew` PATH override and no leader key.
+
+Deployed as `dotfiles/config/wezterm/{wezterm.lua,keys.lua}` ->
+`~/.config/wezterm/`, per-file symlinks (so WezTerm's runtime files never
+land in the repo). `brew-cask:wezterm` installs it.
+
+Cleanup while migrating:
+
+- `key_tables.lua` merged into `keys.lua`. Its copy-mode and search-mode
+  tables were WezTerm's defaults copied out verbatim (apart from redundant
+  Shift variants), so they were dropped; the defaults apply. Only the
+  custom `resize_pane` table remains.
+- Copy mode was unreachable (default bindings are disabled and nothing
+  bound `ActivateCopyMode`); added `Leader [`.
+- `Leader s` / `Leader v` were the reverse of Neovim's `:split` / `:vsplit`
+  (and of their own comments). Now `s` stacks panes and `v` places them side
+  by side, matching Neovim.
+- `Alt-s` ("save workspace and window") built the window-save action
+  without running it; it now performs both saves.
+- Removed: the Windows-only `launch_menu.lua` (launcher still lists
+  workspaces/domains), Windows process names in the close-confirmation
+  list, the `Alt-Shift-L` duplicate of `Leader f`, and the explicit
+  `JetBrains Mono` / `Noto Sans` fallbacks (WezTerm bundles fallbacks;
+  Noto Sans was never installed).
+- Color scheme `Catppuccin Frappé (Gogh)` -> built-in `Catppuccin Frappe`,
+  the same palette Neovim's `catppuccin-frappe` uses.
+- `update-right-status` -> `update-status` (the current event name).
+- Not migrated: `selene.toml`, `vim.toml` (Neovim lint settings that do not
+  apply to WezTerm) and `.stylua.toml` (format with
+  `stylua --indent-type Spaces --indent-width 2 --call-parentheses None`).
+- The resurrect.wezterm plugin is downloaded by WezTerm on first start
+  (runtime state, unpinned); saved sessions are not migrated.
+
+WezTerm/Neovim key contract (implemented on both sides; see "Neovim"):
+
+- Leader stays Ctrl-Space, which shadows Neovim's `<C-Space>`. Neovim opens
+  completion with `<C-n>` instead.
+- Ctrl-h/j/k/l are unbound in WezTerm, so the shell keeps them. In Neovim,
+  smart-splits.nvim maps them and continues into WezTerm panes at Neovim's
+  edges via `wezterm cli`. Shell panes use `Leader h/j/k/l`.
+- Starship's palette is `catppuccin_macchiato` while WezTerm and Neovim use
+  Frappé; left as-is.
+
+Existing machines: bootstrap refuses to replace the regular files in
+`~/.config/wezterm`. Review them, then run `mise bootstrap --force-dotfiles`.
+The old `key_tables.lua`, `launch_menu.lua`, and `.git` stay behind and must
+be removed by hand (`keys.lua` from this repo replaces the old require).
+
+## Neovim
+
+The Neovim config stays in its own repository,
+[`AliSajid/asimami.nvim`](https://github.com/AliSajid/asimami.nvim)
+(a kickstart.nvim derivative), cloned by `[bootstrap.repos]` to
+`~/.config/nvim`. It is not vendored here: it has its own history and CI.
+
+Version chosen: the newest work, which existed only on the validation
+Mac as `~/.config/nvim-config.zip` (unpushed). It continues the
+`neovim/agent-backed-migration` branch: lazy.nvim replaced by Neovim
+0.12's built-in `vim.pack` (lockfile `nvim-pack-lock.json`) and
+`lua/custom` renamed to `lua/asimami`. It was committed onto that branch,
+keeping `after/queries` and the repo's dotfiles, which the zip lacked.
+Not chosen: the `personal` branch (lazy.nvim, what the old Mac ran) and
+its uncommitted edits in `migration_data/` (`R_app = 'arf'`, lockfile).
+
+Changes made for this workstation (in asimami.nvim):
+
+- smart-splits.nvim owns Ctrl-h/j/k/l (WezTerm contract above);
+- completion is opened with `<C-n>`; `<C-Space>` kept for other terminals.
+
+Bootstrap provides `neovim`, `tree-sitter-cli` (nvim-treesitter's main
+branch compiles parsers with it, plus a C compiler from the Xcode Command
+Line Tools), `lazygit`, `ripgrep`, and `fd`. The default app name is used,
+so `NVIM_APPNAME` must not be set; the old `nvim-kickstart` data dirs are
+not reused.
+
+Verified headless with isolated XDG dirs: 75 plugins install, the
+`catppuccin-frappe` colorscheme loads, no startup errors, Ctrl-h/j/k/l
+resolve to smart-splits.
+
+Known gaps:
+
+- Mason installs ~55 LSP servers/tools on first start. `bacon-ls`, `nil`,
+  `haskell-debug-adapter`, and `shellharden` fail to build without the
+  Rust/Nix/Haskell toolchains; many others need node/python/go, which the
+  `dev` layer (global runtimes) will provide.
+- `telescope-fzf-native` needs a `make` build step that `vim.pack` does not
+  run; telescope falls back silently.
+- `arf`/`radian` (R console for R.nvim) belong to a future `datasci` layer.
+- `ref` tracks the `neovim/agent-backed-migration` branch. Once it is merged
+  into `personal`, point `ref` there.
+- NvChad (`config/nvim-nvchad`, alias `nvimc`) was an alternative and is not
+  migrated.
+
 ## To review later
 
-- WezTerm
-- Neovim
 - SSH configuration
 - GPG configuration
 - macOS preferences
 - LaunchAgents
 - larger Homebrew application inventory
 - mise-managed development tools
-- fonts
 - repositories
 
 ## Migration rule

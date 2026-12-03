@@ -7,26 +7,49 @@ min_version = "2026.9.12"
 zprofile = "shims"
 
 [bootstrap.repos]
-"~/.zinit" = { url = "https://github.com/zdharma-continuum/zinit", ref = "main" }
+# Clone to zinit's own default location, not ~/.zinit. Zinit puts plugins next
+# to its checkout, so cloning to ~/.zinit would fill the working tree with
+# untracked plugin dirs and make `mise bootstrap` see a dirty repo.
+"~/.local/share/zinit/zinit.git" = { url = "https://github.com/zdharma-continuum/zinit", ref = "main" }
+# Neovim config lives in its own repository (history, CI). vim.pack rewrites
+# nvim-pack-lock.json inside it on plugin updates: commit that there, or
+# bootstrap will report the checkout as dirty. Plugins and Mason tools are
+# runtime state under ~/.local/share/nvim.
+"~/.config/nvim" = { url = "https://github.com/AliSajid/asimami.nvim", ref = "neovim/agent-backed-migration" }
 
 [dotfiles]
-"~/.zshenv" = { source = "dotfiles/.zshenv", mode = "symlink" }
-"~/.zshrc" = { source = "dotfiles/.zshrc", mode = "symlink" }
+"~/.zshenv" = { source = "dotfiles/zshenv", mode = "symlink" }
+"~/.zshrc" = { source = "dotfiles/zshrc", mode = "symlink" }
+"~/.config/starship.toml" = { source = "dotfiles/config/starship.toml", mode = "symlink" }
+# WezTerm: per-file links, so runtime files WezTerm may add to ~/.config/wezterm
+# never land in the repository. keys.lua is loaded by wezterm.lua via require.
+"~/.config/wezterm/wezterm.lua" = { source = "dotfiles/config/wezterm/wezterm.lua", mode = "symlink" }
+"~/.config/wezterm/keys.lua" = { source = "dotfiles/config/wezterm/keys.lua", mode = "symlink" }
 
 [bootstrap.packages]
 "brew:git" = "latest"
 "brew:gh" = "latest"
 "brew:neovim" = "latest"
+"brew:tree-sitter-cli" = "latest"  # nvim-treesitter (main) compiles parsers with it
+"brew:lazygit" = "latest"  # used directly and by lazygit.nvim
 "brew:ripgrep" = "latest"
 "brew:fd" = "latest"
 "brew:jq" = "latest"
 "brew:git-delta" = "latest"
 "brew:git-lfs" = "latest"
 "brew:gnupg" = "latest"
+"brew:fzf" = "latest"
+"brew:just" = "latest"
+"brew:bat" = "latest"
+"brew:eza" = "latest"  # backs the ls/l/ll/la aliases in dotfiles/zshrc
+"brew:starship" = "latest"  # prompt, initialized at the end of dotfiles/zshrc
+# The starship config uses Nerd Font glyphs; the terminal font must be set to it.
+"brew-cask:font-fira-code-nerd-font" = "latest"
+"brew-cask:wezterm" = "latest"  # terminal; config in dotfiles/config/wezterm
 
 [tools]
 hk = "latest"
 
 [tasks.verify]
 description = "Verify the workstation baseline after bootstrap"
-run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version"
+run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && command -v fzf && command -v just && command -v bat && command -v eza && command -v starship && command -v tree-sitter && command -v lazygit && command -v wezterm && zsh -n ~/.zshrc && zsh -n ~/.zshenv && test -f ~/.config/starship.toml && test -f ~/.config/wezterm/wezterm.lua && test -f ~/.config/wezterm/keys.lua && test -d ~/.local/share/zinit/zinit.git && test -f ~/.config/nvim/init.lua && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version && starship --version | head -n 1"

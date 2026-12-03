@@ -1,0 +1,18 @@
+# shellcheck shell=zsh
+# Environment setup for every zsh invocation (interactive and non-interactive).
+# Keep interactive setup (plugins, aliases, prompt) in .zshrc.
+
+# mise's curl installer puts the binary in ~/.local/bin. The block that
+# `mise bootstrap` writes to ~/.zprofile calls bare `mise`, so this must be
+# on PATH before .zprofile runs; .zshenv is the only file guaranteed to.
+typeset -U path PATH
+path=("$HOME/.local/bin" ${path[@]})
+
+# Rust toolchain environment, when present.
+if [[ -f "$HOME/.cargo/env" ]]; then
+  . "$HOME/.cargo/env"
+fi
+
+# Make XDG-aware CLIs (lazygit, k9s, ...) use ~/.config instead of
+# ~/Library/Application Support on macOS.
+export XDG_CONFIG_HOME="$HOME/.config"

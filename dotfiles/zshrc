@@ -1,0 +1,162 @@
+# shellcheck shell=zsh
+# ~/.zshrc: interactive zsh. Managed by workstation-bootstrap (dotfiles/zshrc).
+# One plugin manager (zinit, no Oh My Zsh framework), one prompt (starship).
+# Environment needed by non-interactive shells belongs in ~/.zshenv instead.
+
+# --- PATH: prepended before mise so mise-managed tools still take precedence ---
+typeset -U path PATH fpath
+export GOPATH="$HOME/experiments/go"
+export PNPM_HOME="$HOME/Library/pnpm"
+path=(
+  $HOME/.console-ninja/.bin
+  $PNPM_HOME
+  $GOPATH/bin
+  $HOME/.local/bin
+  $HOME/bin
+  $path
+)
+
+# Android SDK, only when installed (Android Studio's default location).
+if [[ -d "$HOME/Library/Android/sdk" ]]; then
+  export ANDROID_HOME="$HOME/Library/Android/sdk"
+  path+=("$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/platform-tools")
+  _ndk=("$ANDROID_HOME"/ndk/*(N/nOn[1]))   # newest installed NDK, if any
+  (( $#_ndk )) && export NDK_HOME="$_ndk[1]"
+  unset _ndk
+fi
+
+# --- mise: activated once, guarded so a missing install doesn't spam errors ---
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+# --- shell options (previously supplied by oh-my-zsh) ---
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks
+setopt auto_cd auto_pushd pushd_ignore_dups interactive_comments
+setopt correct   # was ENABLE_CORRECTION=true; command names only, not arguments
+
+# Case- and hyphen-insensitive completion (was HYPHEN_INSENSITIVE=true).
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list \
+  'm:{[:lower:][:upper:]-_}={[:upper:][:lower:]_-}' 'r:|=*' 'l:|=* r:|=*'
+
+# --- zinit ---
+# `mise bootstrap` clones zinit here via [bootstrap.repos]; the clone below is
+# only a fallback for a shell started before bootstrap has run.
+ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
+if [[ ! -d $ZINIT_HOME ]]; then
+  mkdir -p "${ZINIT_HOME:h}"
+  git clone --depth=1 https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+fi
+source "$ZINIT_HOME/zinit.zsh"
+
+# --- Oh My Zsh pieces, loaded as single-file snippets (no framework) ---
+zinit snippet OMZL::git.zsh            # required by the git plugin
+zinit snippet OMZL::key-bindings.zsh   # Home/End/Delete, up-arrow prefix search
+zinit snippet OMZL::directories.zsh    # `..`/`...`, `d`, `1`..`9`
+zinit snippet OMZP::git
+zinit snippet OMZP::python
+zinit snippet OMZP::terraform
+zinit snippet OMZP::brew
+# The macos plugin sources sibling files that a single-file snippet lacks.
+zinit ice atclone'local f; for f in music spotify; do curl -fsSLo "$f" "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/plugins/macos/$f"; done' atpull'%atclone'
+zinit snippet OMZP::macos
+zinit snippet OMZP::extract
+
+# --- completions: fpath first, then compinit, then replay queued compdefs ---
+fpath=(
+  "$HOME/.zsh/Completion"
+  "$HOME"/.granted/zsh_autocomplete/{assume,granted}(N/)
+  $fpath
+)
+zinit ice blockf
+zinit light zsh-users/zsh-completions
+autoload -Uz compinit && compinit
+zinit cdreplay -q
+
+# Bash-style completions for tools that complete themselves. The command is
+# looked up on PATH at completion time, so mise-installed versions work.
+autoload -U +X bashcompinit && bashcompinit
+complete -o nospace -C terraform terraform
+complete -o nospace -C terragrunt terragrunt
+
+# --- plugins that must load after compinit ---
+zinit light Aloxaf/fzf-tab                       # before autosuggestions/highlighting
+zinit light zsh-users/zsh-autosuggestions
+zinit light agkozak/zsh-z                        # replaces OMZ `z`; reads the same ~/.z
+zinit light zdharma-continuum/fast-syntax-highlighting   # keep last
+
+# --- environment ---
+export PAGER='less'
+export LESS='-R'
+if [[ -n $SSH_CONNECTION ]]; then
+  export EDITOR='vim'
+else
+  export EDITOR='nvim'
+fi
+export VISUAL="$EDITOR"
+(( $+commands[sccache] )) && export RUSTC_WRAPPER=sccache
+(( $+commands[bat] )) && export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+
+# GPG agent doubles as the SSH agent (YubiKey). This replaces OMZ's ssh-agent
+# plugin, which was configured with global agent forwarding.
+# $TTY rather than $(tty): avoids a subshell on every start.
+export GPG_TTY=$TTY
+if (( $+commands[gpgconf] )); then
+  export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
+  gpgconf --launch gpg-agent
+fi
+
+# --- tool integrations (all guarded) ---
+export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border'
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always {}'"
+export FZF_ALT_C_OPTS="--preview 'ls -la {}'"
+(( $+commands[fzf] ))    && source <(fzf --zsh)
+(( $+commands[just] ))   && source <(just --completions zsh)
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
+# granted: `assume` must be sourced so it can export credentials into this shell.
+(( $+commands[assume] )) && alias assume='source assume'
+
+[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
+[[ -f "$HOME/.iterm2_shell_integration.zsh" ]] && source "$HOME/.iterm2_shell_integration.zsh"
+
+# --- aliases (after the OMZ snippets so these win) ---
+# Git aliases come from OMZP::git (gst, ga, gc, gp, gl = git pull, ...).
+# The OMZ git plugin uses this for `gcd`, `gfl*`, etc.; my develop branch is `next`.
+git_develop_branch() { echo next; }
+
+# Modern replacements, each only when the tool is installed.
+if (( $+commands[eza] )); then
+  alias ls='eza' l='eza' ll='eza -lhb' la='eza -lahb'
+else
+  alias ll='ls -la' la='ls -A' l='ls -CF'
+fi
+(( $+commands[nvim] ))       && alias vim='nvim' vimdiff='nvim -d'
+(( $+commands[bat] ))        && alias cat='bat'
+(( $+commands[fd] ))         && alias find='fd'
+(( $+commands[btm] ))        && alias top='btm'
+(( $+commands[prettyping] )) && alias ping='prettyping'
+(( $+commands[tldr] ))       && alias man='tldr'   # real man pages: `command man`
+(( $+commands[arf] ))        && alias R='arf' r='arf'
+
+alias grep='grep --color=auto'
+alias mkdir='mkdir -p'
+alias cp='cp -iv'
+alias mv='mv -i'
+alias rm='rm -i'
+alias dirs='dirs -p'
+alias c='clear'
+alias h='history'
+alias j='jobs -l'
+
+mkcd() {
+  mkdir -p "$1" && cd "$1"
+}
+
+# --- prompt: starship, configured by ~/.config/starship.toml ---
+# (dotfiles/config/starship.toml). Initialized last so it wraps the final
+# keymap and hooks. Needs a Nerd Font in the terminal (FiraCode Nerd Font).
+(( $+commands[starship] )) && eval "$(starship init zsh)"
