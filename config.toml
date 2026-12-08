@@ -80,9 +80,9 @@ for f in ~/.zshrc ~/.zshenv; do zsh -n "$f"; done
 for f in ~/.config/starship.toml ~/.config/wezterm/wezterm.lua ~/.config/wezterm/keys.lua ~/.config/nvim/init.lua; do
   test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
 done
-for f in ~/.gitconfig ~/.gitignore_global; do
-  test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
-done
+test -L ~/.gitconfig || { echo "missing symlink: ~/.gitconfig" >&2; exit 1; }
+test -f ~/.gitignore_global || { echo "missing file: ~/.gitignore_global" >&2; exit 1; }
+git config --global --get user.name >/dev/null || { echo "missing git user.name" >&2; exit 1; }
 git config --global --list >/dev/null
 test -d ~/.local/share/zinit/zinit.git || { echo "missing zinit checkout" >&2; exit 1; }
 echo "base layer: ok"

@@ -170,7 +170,7 @@ Status: todo
 
 ### Task 1.1: Deploy the Git configuration
 
-Status: done
+Status: done (dee8b3f)
 
 - **Goal:** `~/.gitconfig` and the global ignore file come from this repo.
 - **Read first:** `dotfiles/gitconfig`, `dotfiles/gitignore_global`,
@@ -204,7 +204,7 @@ Status: done
 
 ### Task 1.2: Add Git and GPG checks to verification
 
-Status: todo (prerequisite: 1.1)
+Status: done
 
 - **Goal:** `workstation:verify` also proves Git config deployment.
 - **Steps:** extend the `workstation:verify` script in `config.toml` with
