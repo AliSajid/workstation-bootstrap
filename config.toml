@@ -35,6 +35,10 @@ zprofile = "shims"
 "~/.zshenv" = { source = "dotfiles/zshenv", mode = "symlink" }
 "~/.zshrc" = { source = "dotfiles/zshrc", mode = "symlink" }
 "~/.config/starship.toml" = { source = "dotfiles/config/starship.toml", mode = "symlink" }
+# Git: gitconfig's external commands (nvim, delta, git-lfs, gh, hk, gpg) are
+# installed by base; excludesfile's ~ is expanded by git, so it stays portable.
+"~/.gitconfig" = { source = "dotfiles/gitconfig", mode = "symlink" }
+"~/.gitignore_global" = { source = "dotfiles/gitignore_global", mode = "symlink" }
 # WezTerm: per-file links, so runtime files WezTerm may add to ~/.config/wezterm
 # never land in the repository. keys.lua is loaded by wezterm.lua via require.
 "~/.config/wezterm/wezterm.lua" = { source = "dotfiles/config/wezterm/wezterm.lua", mode = "symlink" }
@@ -76,6 +80,10 @@ for f in ~/.zshrc ~/.zshenv; do zsh -n "$f"; done
 for f in ~/.config/starship.toml ~/.config/wezterm/wezterm.lua ~/.config/wezterm/keys.lua ~/.config/nvim/init.lua; do
   test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
 done
+for f in ~/.gitconfig ~/.gitignore_global; do
+  test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
+done
+git config --global --list >/dev/null
 test -d ~/.local/share/zinit/zinit.git || { echo "missing zinit checkout" >&2; exit 1; }
 echo "base layer: ok"
 """

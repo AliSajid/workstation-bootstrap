@@ -170,7 +170,7 @@ Status: todo
 
 ### Task 1.1: Deploy the Git configuration
 
-Status: todo (prerequisite: 0.1)
+Status: done
 
 - **Goal:** `~/.gitconfig` and the global ignore file come from this repo.
 - **Read first:** `dotfiles/gitconfig`, `dotfiles/gitignore_global`,

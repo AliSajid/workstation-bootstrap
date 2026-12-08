@@ -119,10 +119,8 @@ removed. `git_develop_branch` still returns `next`.
 
 ### Deferred
 
-- `dotfiles/gitconfig` and `dotfiles/gitignore_global` are not yet
-  deployed via `[dotfiles]` because the target already has regular files
-  at those locations; deploying them as symlinks would clobber existing
-  state. Revisit when the target is clean or the files are reconciled.
+- SSH, GPG, macOS preferences, and LaunchAgents are not yet migrated.
+  See `docs/implementation-guide.md` for the ordered plan.
 
 ## WezTerm
 

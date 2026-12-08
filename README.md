@@ -105,13 +105,13 @@ Base:
   with `tree-sitter` and `lazygit`; Ctrl-h/j/k/l move across Neovim windows
   and WezTerm panes;
 - mise shims activation in `~/.zprofile`;
+- Git: `~/.gitconfig` and `~/.gitignore_global` (symlinks); the config's
+  external commands (`nvim`, `delta`, `git-lfs`, `gh`, `hk`, `gpg`) are all
+  installed by base;
 - `hk` (Git hooks) and the `workstation:verify` task.
 
 `dev`: the runtimes and CLIs listed in `config.dev.toml`, and the
 `workstation:verify:dev` task.
-
-Reviewed but **not yet deployed**: `dotfiles/gitconfig` and
-`dotfiles/gitignore_global` (see `docs/migration.md`, "Deferred").
 
 Still to review: SSH, GPG, macOS preferences, LaunchAgents, and the larger
 Homebrew/application inventory.
