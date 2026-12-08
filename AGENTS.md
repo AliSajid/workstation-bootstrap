@@ -12,6 +12,8 @@ The repository is **composable**: a shared base plus independent, opt-in layers.
 
 I use several coding agents (OpenCode, Claude Code, others). This file applies to all of them. For each task, inspect the relevant files, infer the smallest coherent change, implement it, and verify it. Do not treat this file as a request to restructure or migrate everything in one pass.
 
+The ordered backlog of remaining work, with per-task steps and checks, is `docs/implementation-guide.md`. When asked to "continue the project" without a specific task, take the next `todo` task from it.
+
 ## Operating principles
 
 1. **Inspect before changing.** Read the relevant config, `README.md`, `docs/migration.md`, and nearby files before editing. Search for an existing declaration before adding one, including in other layers.
@@ -27,36 +29,35 @@ I use several coding agents (OpenCode, Claude Code, others). This file applies t
 - The canonical macOS account name is **`asimami`** on every machine. Use it wherever an account name genuinely has to be written, e.g. documentation, examples, and the bootstrap guide.
 - `aimami` is a legacy name from the previous Mac. It appears only as history in `docs/migration.md` and in `migration_data/`. Never introduce it into configuration.
 - Even though the name is fixed, **never hard-code a home path** (`/Users/asimami`, `/home/...`) in configuration. Use `~`, `$HOME`, or application-supported portable paths, so the same files work on macOS and later on Linux.
-- The machine currently running as `aimami` is a **validation machine**. It will be wiped and rebuilt as `asimami` using only this repository's bootstrap. Treat that rebuild as the acceptance test: anything that exists only on that machine is lost unless it is in Git or deliberately backed up elsewhere. When a task depends on such state, call it out. Examples: the unmanaged `~/.config/mise/config.toml`, the gitignored `migration_data/`.
+- The machine currently running as `aimami` is a **validation machine**. It will be wiped and rebuilt as `asimami` using only this repository's bootstrap. Treat that rebuild as the acceptance test: anything that exists only on that machine is lost unless it is in Git or deliberately backed up elsewhere. When a task depends on such state, call it out. Example: the gitignored `migration_data/`.
 
-## Target architecture: global mise config from this repository
+## Architecture: this repository is the global mise config
 
-### Decision
+### How it is deployed
 
-This repository will provide mise's **global** configuration. A directory in the checkout is linked to `~/.config/mise`, so the base and the selected layers apply in every directory, not only inside the checkout. The intended fresh-machine flow is:
+The repository root is mise's **global** configuration directory. Bootstrap links `~/.config/mise` to the checkout, so the base and the selected layers apply in every directory, not only inside the checkout. Fresh-machine flow (full steps in `README.md`):
 
 ```sh
-# 1. install mise (documented in README.md)
-# 2. clone and link the global config, then apply the selected layers
-mise -E <layers-or-set> bootstrap --from <repo-url> --from-dir ~/workstation-bootstrap --config-dir <config-dir> --save-env
+mise -E personal-mac bootstrap --from https://github.com/AliSajid/workstation-bootstrap.git --from-dir ~/workstation-bootstrap --config-dir . --save-env
 ```
 
-`--config-dir` requires `~/.config/mise` to be missing, empty, or already that link. On a fresh machine it is. On an existing machine, reconcile and back up the current `~/.config/mise` first. Never delete it as part of a routine task.
+Verified facts about this layout (mise 2026.11.15, end-to-end in an isolated `HOME`):
 
-### Transition status (read before structural work)
+- Files are `config.toml` (base), `config.<layer>.toml`, and `miserc.toml` (`[env_sets]`) in the repository root. There is no root `mise.toml`; do not add one, because inside the checkout it would load a second, project-level copy.
+- Relative dotfile `source` paths resolve from the repository root (links point to `~/.config/mise/dotfiles/...`).
+- `--save-env` writes `miserc.local.toml` into the repository root. Later runs, including shell activation, use that selection without `-E`. It and `config.local.toml` / `config.*.local.toml` are gitignored; never commit them.
+- Global tasks are visible in every project, so name them `workstation:*` to avoid shadowing a project's own tasks.
+- `--config-dir` requires `~/.config/mise` to be missing, empty, or already the link. On an existing machine, reconcile and move the old directory aside first. Never delete it as part of a routine task.
 
-The repository is **still in project mode**: everything is in the root `mise.toml` and only applies when mise runs inside the checkout. Consequences until the migration is done:
+### Testing changes without touching this machine's config
 
-- `[tools]` in the root `mise.toml` (currently `hk`) is active only inside the checkout, not globally.
-- Global runtimes (go, java, python, node, rust, uv, quarto, pre-commit, …) live in an unmanaged `~/.config/mise/config.toml` and are not reproducible yet. `migration_data/mise-config.toml` is the older version of the same file.
+This machine's own `~/.config/mise` may not be the link yet. To evaluate the repository as the global config without applying anything, run from a directory outside the checkout with `MISE_CONFIG_DIR` pointed at it:
 
-Moving to the global-config layout is its own task. Do it in one coherent change: create the config directory, move the base, adjust dotfile source paths, update `.gitignore`, `README.md`, and `docs/migration.md`, then dry-run. Don't leave the repo half in each mode. Until then, keep adding to the root `mise.toml` and don't scatter early `config.<layer>.toml` files.
+```sh
+cd /tmp && MISE_CONFIG_DIR=~/workstation-bootstrap mise -E personal-mac bootstrap --dry-run
+```
 
-Before finalizing that migration, verify on the installed mise version and record the results in `docs/`:
-
-- the exact path conventions (`config.toml`, `config.<env>.toml`, `miserc.toml`, `conf.d/`) inside a `--config-dir` directory;
-- how relative dotfile `source` paths resolve from a config file in that directory;
-- where `--save-env` writes `miserc.local.toml`. With `~/.config/mise` linked into the checkout, local files are written **inside the repository**. `config.local.toml`, `config.*.local.toml`, `miserc.local.toml`, and similar machine-local files must be gitignored. The current `.gitignore` covers `mise.local.toml` but not these.
+For an end-to-end check of `--from`/`--config-dir`, use a throwaway `HOME`, `XDG_CONFIG_HOME`, and `MISE_DATA_DIR`/`MISE_STATE_DIR`/`MISE_CACHE_DIR`, and restrict applying to `--only dotfiles`.
 
 ### Layer model
 
@@ -64,14 +65,15 @@ Implement layers as mise config environments, one file per layer in the global c
 
 | Layer | File | Purpose |
 | --- | --- | --- |
-| base | `config.toml` | Always loaded. Shell (zsh/zinit/starship), Git, core CLI tools, mise activation, verification. Must be useful on its own. |
-| role add-ons | `config.<role>.toml` | Opt-in capability, e.g. `dev` (global default runtimes and dev CLIs), `datasci` (R, Quarto, …), `cloud` (k8s/cloud CLIs), `gaming`/`media` (GUI apps). |
+| base | `config.toml` | Always loaded. mise settings, shell (zsh/zinit/starship), Git, core CLI tools, WezTerm, Neovim, mise activation, verification. Must be useful on its own. |
+| `dev` (exists) | `config.dev.toml` | Global default language runtimes and developer CLIs. |
+| role add-ons (planned) | `config.<role>.toml` | Opt-in capability, e.g. `datasci` (R, Quarto, …), `cloud` (k8s/cloud CLIs), `gaming`/`media` (GUI apps). |
 | platform | `config.macos.toml`, later `config.linux.toml` | Only if `os` conditions inside base become unwieldy. Platform envs can be loaded automatically with `auto_env = true` in `miserc.toml`. Check that setting's status on the installed version first. |
 | machine-local | `miserc.local.toml`, `config.local.toml` | Untracked. Selects layers (`env = [...]`) and holds per-machine overrides. Never committed. |
 
-Named machine profiles are `[env_sets]` in the tracked `miserc.toml`, for example `personal-mac = ["dev", "datasci"]`. Sets expand only one level.
+Named machine profiles are `[env_sets]` in the tracked `miserc.toml` (today `personal-mac = ["dev"]`). Sets expand only one level.
 
-Only the base layer exists today. Create a role layer when a task actually needs it, not speculatively, and document each layer in `README.md` (what it adds, when to select it).
+Base and `dev` exist today. Create another role layer when a task actually needs it, not speculatively, and document each layer and profile in `README.md` (what it adds, when to select it). Each layer that installs something checkable gets its own `workstation:verify:<layer>` task.
 
 ### Layer rules
 
@@ -124,7 +126,7 @@ For straightforward, reversible tasks, proceed without asking for approval at ev
 
 ## Repository layout and conventions
 
-- `mise.toml` (current) / the global config directory (target) is the desired-state entry point. See "Transition status".
+- `config.toml`, `config.<layer>.toml`, and `miserc.toml` in the repository root are the desired-state entry points. See "Architecture".
 - `dotfiles/` contains reviewed, portable, user-owned configuration, not a raw copy of the old home directory. Keep paths that map predictably to their destination, e.g. `dotfiles/config/jj/config.toml` → `~/.config/jj/config.toml`. Follow existing conventions; don't reorganize for aesthetics.
 - `docs/migration.md` records migration decisions and deferred items. Other `docs/` files may hold short decision records that prevent recurring mistakes.
 - Tasks verify or fill a genuine gap. They must not become a second package manager or configuration framework. Each layer that installs something checkable should contribute to verification. Keep checks scoped so a machine without a layer doesn't fail verification for it.
@@ -158,7 +160,7 @@ The repository-root `migration_data/` directory is a local-only snapshot of the 
 
 - **Shell:** `zsh-config/zsh_combined.txt` has been migrated (base). See `docs/migration.md` before revisiting. Deferred items, such as the `NVIM_APPNAME` aliases, belong to their own tasks.
 - **Git:** `gitconfig`, `gitignore_global`, Git CLI/system outputs (base).
-- **mise:** `mise-config.toml`, `mise-settings.toml`, `mise-tools.txt`, plus the live unmanaged `~/.config/mise/config.toml`. Global runtimes → `dev` (or a narrower role layer such as `datasci` for R/Quarto). mise `[settings]` that every machine needs → base. Compare before merging; don't blindly replace current config with an old dump.
+- **mise:** migrated. The validation Mac's global config (newer than `mise-config.toml`) became base `[settings]` plus the `dev` layer; see `docs/migration.md` "Global mise config". Moving Quarto or other data tools into a `datasci` layer is a possible later split.
 - **Terminal/editor:** `config/wezterm/`, `config/nvim-kickstart/`, `config/nvim-nvchad/`, `config/alacritty/`, `config/tmux/`, `config/zellij/`, `config/bat/`. Determine which alternatives are actually used before adopting them. `starship.toml` and WezTerm are migrated (`dotfiles/config/`). Neovim (`nvim-kickstart`, vim.pack version) is migrated as the separate `AliSajid/asimami.nvim` repository cloned to `~/.config/nvim`. Change the Neovim config there, not here. Keep the WezTerm/Neovim key contract in `docs/migration.md` "WezTerm" intact on both sides.
 - **Developer CLI tools:** `config/jj/`, `config/gh/` (config only, never `hosts.yml`), `config/k9s/` (→ `cloud`), `config/lazygit/`, `config/nushell/`, `config/clojure/`. Review each for credentials, local paths, and machine assumptions.
 - **Applications/packages:** `Brewfile.old` (about 290 formulae, 37 casks, 12 taps, 9 VS Code extensions), `applications.txt`, `brew-services.txt`, `mise-tools.txt`. Reconcile duplicates, abandoned tools, GUI apps, runtimes, and services, and sort survivors into layers. Do not turn every observed installation or running service into desired state. Migrate one coherent group per task.
@@ -171,7 +173,7 @@ The repository-root `migration_data/` directory is a local-only snapshot of the 
 ## Bootstrap and validation conventions
 
 - Check the installed mise version (`min_version` is pinned in config) and consult local help (`mise bootstrap --help`, `mise <cmd> --help`, `mise config explain`) or the docs at https://mise.jdx.dev when syntax or resource support is uncertain. Do not invent TOML keys. mise's bootstrap features change quickly; confirm a key parses with `mise bootstrap plan` in a scratch directory before relying on it.
-- `mise bootstrap --dry-run` and `mise bootstrap plan` are review aids, not proof that every external installer will succeed. `mise bootstrap status` shows drift. Note that status includes resources from every loaded config, including unmanaged global config.
+- `mise bootstrap --dry-run` and `mise bootstrap plan` are review aids, not proof that every external installer will succeed. `mise bootstrap status` shows drift. Note that status includes resources from every loaded config, including a machine's `config.local.toml`.
 - Hooks and the `bootstrap` task run on every bootstrap; they must be idempotent.
 - Keep verification commands focused and fast. Check behavior this repository promises; avoid brittle checks tied to transient machine details.
 - For scripts, use strict error handling, quote paths, avoid destructive defaults, and make repeat execution safe.
@@ -191,7 +193,7 @@ A task is complete when:
 
 ## Useful commands
 
-Run from the repository root (or with `-C`). Add `-E <layers>` to evaluate a specific combination:
+Once `~/.config/mise` is the link, run these from anywhere. Until then, prefix with `cd /tmp && MISE_CONFIG_DIR=~/workstation-bootstrap` (see "Testing changes"). Add `-E <layers>` to evaluate a specific combination:
 
 ```sh
 mise --version
@@ -199,9 +201,11 @@ mise config ls                       # which config files are loaded, in precede
 mise tasks
 mise bootstrap plan
 mise bootstrap --dry-run
-mise -E dev bootstrap --dry-run      # base + a layer (once layers exist)
+mise -E dev bootstrap --dry-run      # base + one layer
+mise -E personal-mac bootstrap --dry-run
 mise bootstrap status
-mise run verify
+mise run workstation:verify
+mise run workstation:verify:dev
 git status --short
 git diff --check
 git diff

@@ -42,6 +42,10 @@
 .direnv/
 mise.local.toml
 .mise.local.toml
+# Machine-local mise files written into this directory (it is ~/.config/mise)
+/miserc.local.toml
+/config.local.toml
+/config.*.local.toml
 *.local
 
 # Credentials, private keys, tokens, and local authentication state

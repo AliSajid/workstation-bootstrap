@@ -1,7 +1,21 @@
-# Personal macOS workstation configuration.
-# Keep this intentionally small while the workstation is reconstructed.
+# Base layer: loaded on every machine.
+#
+# This repository is mise's *global* config directory: bootstrap links
+# ~/.config/mise to the checkout (`--config-dir .`), so this file is
+# ~/.config/mise/config.toml. Optional layers are config.<layer>.toml files
+# selected per machine (see miserc.toml and README.md). Relative dotfile
+# sources resolve from here, i.e. the repository root.
 
 min_version = "2026.9.12"
+
+[settings]
+experimental = true
+# Never fall back to plugin-based backends.
+disable_backends = ["asdf", "vfox", "ubi"]
+idiomatic_version_file_enable_tools = ["python"]
+# Authenticate GitHub API/downloads with the gh login (no token stored here).
+github.credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
+python.compile = false
 
 [bootstrap.mise_shell_activate]
 zprofile = "shims"
@@ -30,7 +44,6 @@ zprofile = "shims"
 "brew:git" = "latest"
 "brew:gh" = "latest"
 "brew:neovim" = "latest"
-"brew:tree-sitter-cli" = "latest"  # nvim-treesitter (main) compiles parsers with it
 "brew:lazygit" = "latest"  # used directly and by lazygit.nvim
 "brew:ripgrep" = "latest"
 "brew:fd" = "latest"
@@ -48,8 +61,21 @@ zprofile = "shims"
 "brew-cask:wezterm" = "latest"  # terminal; config in dotfiles/config/wezterm
 
 [tools]
-hk = "latest"
+hk = "latest"  # git hooks; dotfiles/gitconfig runs it via `mise x hk`
+tree-sitter = "latest"  # nvim-treesitter (main) compiles parsers with it
 
-[tasks.verify]
-description = "Verify the workstation baseline after bootstrap"
-run = "command -v git && command -v gh && command -v nvim && command -v rg && command -v fd && command -v jq && command -v delta && command -v git-lfs && command -v gpg && command -v hk && command -v fzf && command -v just && command -v bat && command -v eza && command -v starship && command -v tree-sitter && command -v lazygit && command -v wezterm && zsh -n ~/.zshrc && zsh -n ~/.zshenv && test -f ~/.config/starship.toml && test -f ~/.config/wezterm/wezterm.lua && test -f ~/.config/wezterm/keys.lua && test -d ~/.local/share/zinit/zinit.git && test -f ~/.config/nvim/init.lua && git --version && gh --version && nvim --version | head -n 1 && rg --version | head -n 1 && fd --version && jq --version && delta --version && git-lfs version && gpg --version | head -n 1 && hk --version && starship --version | head -n 1"
+# Namespaced so it never shadows a project's own `verify` task.
+[tasks."workstation:verify"]
+description = "Verify the base layer after bootstrap"
+run = """
+set -eu
+for cmd in git gh nvim rg fd jq delta git-lfs gpg hk fzf just bat eza starship tree-sitter lazygit wezterm; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+for f in ~/.zshrc ~/.zshenv; do zsh -n "$f"; done
+for f in ~/.config/starship.toml ~/.config/wezterm/wezterm.lua ~/.config/wezterm/keys.lua ~/.config/nvim/init.lua; do
+  test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
+done
+test -d ~/.local/share/zinit/zinit.git || { echo "missing zinit checkout" >&2; exit 1; }
+echo "base layer: ok"
+"""

@@ -199,9 +199,9 @@ Changes made for this workstation (in asimami.nvim):
 - smart-splits.nvim owns Ctrl-h/j/k/l (WezTerm contract above);
 - completion is opened with `<C-n>`; `<C-Space>` kept for other terminals.
 
-Bootstrap provides `neovim`, `tree-sitter-cli` (nvim-treesitter's main
-branch compiles parsers with it, plus a C compiler from the Xcode Command
-Line Tools), `lazygit`, `ripgrep`, and `fd`. The default app name is used,
+Bootstrap provides `neovim`, `tree-sitter` (base `[tools]`;
+nvim-treesitter's main branch compiles parsers with it, plus a C compiler
+from the Xcode Command Line Tools), `lazygit`, `ripgrep`, and `fd`. The default app name is used,
 so `NVIM_APPNAME` must not be set; the old `nvim-kickstart` data dirs are
 not reused.
 
@@ -211,10 +211,10 @@ resolve to smart-splits.
 
 Known gaps:
 
-- Mason installs ~55 LSP servers/tools on first start. `bacon-ls`, `nil`,
-  `haskell-debug-adapter`, and `shellharden` fail to build without the
-  Rust/Nix/Haskell toolchains; many others need node/python/go, which the
-  `dev` layer (global runtimes) will provide.
+- Mason installs ~55 LSP servers/tools on first start; many need
+  node/python/go from the `dev` layer. `bacon-ls`, `shellharden`, `nil`, and
+  `haskell-debug-adapter` failed in the headless test (not investigated;
+  they build from Rust/Nix/Haskell sources, and only Rust is in `dev`).
 - `telescope-fzf-native` needs a `make` build step that `vim.pack` does not
   run; telescope falls back silently.
 - `arf`/`radian` (R console for R.nvim) belong to a future `datasci` layer.
@@ -222,6 +222,44 @@ Known gaps:
   into `personal`, point `ref` there.
 - NvChad (`config/nvim-nvchad`, alias `nvimc`) was an alternative and is not
   migrated.
+
+## Global mise config
+
+Source: the validation Mac's `~/.config/mise/config.toml` (and
+`settings.toml`). It is a newer superset of `migration_data/mise-config.toml`
+(newer pins, plus aqua, Quarto, pre-commit, yamllint, hugoblox, pkl), so it
+was used as-is; the old dump only confirmed history.
+
+Layout decision: the repository root became mise's global config directory
+(`mise bootstrap --config-dir .` links `~/.config/mise` to the checkout).
+`mise.toml` was renamed to `config.toml`. The root (rather than a `mise/`
+subdirectory) was chosen because dotfile `source` paths resolve from the
+config directory: a subdirectory would have produced links through
+`~/.config/mise/../dotfiles`. Verified end-to-end with a throwaway `HOME`:
+the link, dotfile links, `--save-env`, and later runs without `-E` work, with
+no trust prompt.
+
+Where things went:
+
+- `[settings]` (no asdf/vfox/ubi backends, experimental, python idiomatic
+  version files, no bytecode compile, GitHub credentials via
+  `gh auth token`) -> base `config.toml`. `settings.toml` only repeated
+  `experimental = true` and was dropped.
+- All 22 remaining tools, pins unchanged -> `config.dev.toml`.
+- `hk` was declared in both (pinned `1.58.1` globally, `latest` in the
+  repo); it is needed by `dotfiles/gitconfig`, so it stays in base as
+  `latest`.
+- `tree-sitter` was declared globally and had just been added to base as
+  `brew:tree-sitter-cli` for Neovim; it is now one base `[tools]` entry
+  (`latest`), and the Homebrew package was removed.
+- Profile `personal-mac = ["dev"]` in `miserc.toml`.
+- The verify task became `workstation:verify` (base) and
+  `workstation:verify:dev`; global tasks are visible in every project, so
+  they are namespaced.
+
+Cut-over on an existing machine (not done on the validation Mac, which
+will be wiped): compare and move `~/.config/mise` aside, then run the
+bootstrap command from `README.md` step 2.
 
 ## To review later
 
