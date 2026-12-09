@@ -204,7 +204,7 @@ Status: done (dee8b3f)
 
 ### Task 1.2: Add Git and GPG checks to verification
 
-Status: done
+Status: done (fe07a9a)
 
 - **Goal:** `workstation:verify` also proves Git config deployment.
 - **Steps:** extend the `workstation:verify` script in `config.toml` with
@@ -217,7 +217,7 @@ Status: done
 
 ### Task 1.3: SSH client configuration (public part only)
 
-Status: todo (prerequisite: 0.1)
+Status: done
 
 - **Goal:** a safe, portable `~/.ssh/config` managed by the repo, or a
   documented decision not to manage it.

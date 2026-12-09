@@ -108,6 +108,9 @@ Base:
 - Git: `~/.gitconfig` and `~/.gitignore_global` (symlinks); the config's
   external commands (`nvim`, `delta`, `git-lfs`, `gh`, `hk`, `gpg`) are all
   installed by base;
+- SSH: `~/.ssh/config` (copied, `0600`), holding only public hosts
+  (`github.com`, `gitlab.com`, `bitbucket.org`); private hosts are included
+  from the untracked `~/.ssh/config.d/`;
 - `hk` (Git hooks) and the `workstation:verify` task.
 
 `dev`: the runtimes and CLIs listed in `config.dev.toml`, and the

@@ -39,6 +39,10 @@ zprofile = "shims"
 # installed by base; excludesfile's ~ is expanded by git, so it stays portable.
 "~/.gitconfig" = { source = "dotfiles/gitconfig", mode = "symlink" }
 "~/.gitignore_global" = { source = "dotfiles/gitignore_global", mode = "symlink" }
+# SSH: copied (not symlinked) with 0600, because ssh refuses a group/world-
+# writable config and a symlink into the repo would be world-readable. Only
+# public hosts live here; private hosts are included from ~/.ssh/config.d/.
+"~/.ssh/config" = { source = "dotfiles/ssh/config", mode = "copy", permissions = "0600" }
 # WezTerm: per-file links, so runtime files WezTerm may add to ~/.config/wezterm
 # never land in the repository. keys.lua is loaded by wezterm.lua via require.
 "~/.config/wezterm/wezterm.lua" = { source = "dotfiles/config/wezterm/wezterm.lua", mode = "symlink" }

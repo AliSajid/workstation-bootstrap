@@ -119,7 +119,7 @@ removed. `git_develop_branch` still returns `next`.
 
 ### Deferred
 
-- SSH, GPG, macOS preferences, and LaunchAgents are not yet migrated.
+- GPG, macOS preferences, and LaunchAgents are not yet migrated.
   See `docs/implementation-guide.md` for the ordered plan.
 
 ## WezTerm
@@ -259,9 +259,41 @@ Cut-over on an existing machine (not done on the validation Mac, which
 will be wiped): compare and move `~/.config/mise` aside, then run the
 bootstrap command from `README.md` step 2.
 
+## SSH
+
+Source: the live `~/.ssh/config` on the validation Mac. The repository is
+public, so the managed file (`dotfiles/ssh/config`) holds only hosts that are
+safe to publish; everything else is kept out of Git.
+
+Deployed as `~/.ssh/config` via `mode = "copy"` with `permissions = "0600"`
+(not a symlink): ssh refuses a group/world-writable config, and a symlink into
+the repo would be world-readable. The file starts with `Include config.d/*`,
+so private hosts live in the untracked `~/.ssh/config.d/` and are backed up
+with the SSH keys, not in Git.
+
+Host decisions (the user confirmed which hosts are still in use):
+
+- `github.com`, `gitlab.com`, `bitbucket.org` (User `git`, the YubiKey
+  identity, `IdentitiesOnly yes`): kept in the managed file.
+- A private research server: its hostname is not safe to publish, so it lives
+  in `~/.ssh/config.d/` (local, untracked). The old `ForwardAgent`/
+  `RemoteForward` of the gpg-agent socket to it was dropped; forwarding is
+  configured per-host in `config.d/` only where it is actually needed.
+- An institutional account: dropped; it is institutional/application-managed
+  and not part of the personal workstation.
+- A one-off CTF target: dropped; it is a one-off target, not durable
+  workstation intent.
+- A personal host: dropped.
+- The old `Host *` block (`ForwardAgent yes`, `StrictHostKeyChecking no`):
+  rejected outright — global agent forwarding and disabled host-key checking
+  are security weaknesses, not intent. Host-key checking stays at OpenSSH's
+  default (ask on first connection).
+
+The SSH agent is gpg-agent (YubiKey), wired up in `~/.zshrc`; it replaces the
+Oh My Zsh `ssh-agent` plugin (see "Zsh").
+
 ## To review later
 
-- SSH configuration
 - GPG configuration
 - macOS preferences
 - LaunchAgents
