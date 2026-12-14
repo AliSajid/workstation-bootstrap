@@ -43,10 +43,20 @@ zprofile = "shims"
 # writable config and a symlink into the repo would be world-readable. Only
 # public hosts live here; private hosts are included from ~/.ssh/config.d/.
 "~/.ssh/config" = { source = "dotfiles/ssh/config", mode = "copy", permissions = "0600" }
+# GPG: gpg-agent as the SSH agent. The pinentry path is machine-specific, so the
+# source is a Tera template that renders {{ system_brew_prefix }}/bin/pinentry-mac
+# (no hard-coded Homebrew prefix). Copied with 0600; the ~/.gnupg directory is
+# declared 0700 below so gpg accepts it on a fresh machine.
+"~/.gnupg/gpg-agent.conf" = { source = "dotfiles/gnupg/gpg-agent.conf", mode = "template", permissions = "0600" }
 # WezTerm: per-file links, so runtime files WezTerm may add to ~/.config/wezterm
 # never land in the repository. keys.lua is loaded by wezterm.lua via require.
 "~/.config/wezterm/wezterm.lua" = { source = "dotfiles/config/wezterm/wezterm.lua", mode = "symlink" }
 "~/.config/wezterm/keys.lua" = { source = "dotfiles/config/wezterm/keys.lua", mode = "symlink" }
+
+# gpg refuses a group/world-readable home directory, so declare it 0700. The
+# directories step runs before dotfiles, so it exists before gpg-agent.conf lands.
+[bootstrap.directories]
+"~/.gnupg" = { mode = "0700" }
 
 [bootstrap.packages]
 "brew:git" = "latest"
@@ -59,6 +69,7 @@ zprofile = "shims"
 "brew:git-delta" = "latest"
 "brew:git-lfs" = "latest"
 "brew:gnupg" = "latest"
+"brew:pinentry-mac" = "latest"  # pinentry for gpg-agent; path rendered via template
 "brew:fzf" = "latest"
 "brew:just" = "latest"
 "brew:bat" = "latest"

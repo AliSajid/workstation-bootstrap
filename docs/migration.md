@@ -292,9 +292,21 @@ Host decisions (the user confirmed which hosts are still in use):
 The SSH agent is gpg-agent (YubiKey), wired up in `~/.zshrc`; it replaces the
 Oh My Zsh `ssh-agent` plugin (see "Zsh").
 
+## GPG
+
+`~/.gnupg/gpg-agent.conf` is managed by the repo as a Tera template
+(`dotfiles/gnupg/gpg-agent.conf`, `mode = "template"`). It enables
+`enable-ssh-support` so gpg-agent is the SSH agent, and points
+`pinentry-program` at `{{ system_brew_prefix }}/bin/pinentry-mac` — the
+machine-specific Homebrew prefix is rendered at apply time, so no absolute
+prefix is hard-coded. `brew:pinentry-mac` is installed by base. The file is
+copied with `0600` and the `~/.gnupg` directory is declared `0700`
+(`[bootstrap.directories]`), which gpg requires. Keyrings, `trustdb.gpg`, and
+`private-keys-v1.d` are never managed here; they are re-created on each
+machine from their own secure source.
+
 ## To review later
 
-- GPG configuration
 - macOS preferences
 - LaunchAgents
 - larger Homebrew application inventory

@@ -217,7 +217,7 @@ Status: done (fe07a9a)
 
 ### Task 1.3: SSH client configuration (public part only)
 
-Status: done
+Status: done (c21efe3)
 
 - **Goal:** a safe, portable `~/.ssh/config` managed by the repo, or a
   documented decision not to manage it.
@@ -253,7 +253,7 @@ Status: done
 
 ### Task 1.4: GPG agent configuration
 
-Status: todo (prerequisite: 1.3)
+Status: done
 
 - **Goal:** `gpg-agent` works as the SSH agent on a fresh machine.
 - **Read first:** `dotfiles/zshrc` (GPG section). Look for

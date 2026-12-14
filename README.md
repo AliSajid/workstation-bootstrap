@@ -111,12 +111,15 @@ Base:
 - SSH: `~/.ssh/config` (copied, `0600`), holding only public hosts
   (`github.com`, `gitlab.com`, `bitbucket.org`); private hosts are included
   from the untracked `~/.ssh/config.d/`;
+- GPG: `~/.gnupg/gpg-agent.conf` (rendered from a template, `0600`, in a
+  `0700` directory) so gpg-agent serves as the SSH agent with a portable
+  pinentry path;
 - `hk` (Git hooks) and the `workstation:verify` task.
 
 `dev`: the runtimes and CLIs listed in `config.dev.toml`, and the
 `workstation:verify:dev` task.
 
-Still to review: SSH, GPG, macOS preferences, LaunchAgents, and the larger
+Still to review: macOS preferences, LaunchAgents, and the larger
 Homebrew/application inventory.
 
 ## Design principles
