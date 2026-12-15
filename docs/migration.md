@@ -115,7 +115,10 @@ removed. `git_develop_branch` still returns `next`.
 - Optional tools used by aliases (`bottom`, `prettyping`, `tldr`, `arf`,
   `direnv`, `sccache`, `granted`) are not installed by the baseline yet;
   the aliases are inert until they are. Only `eza` was added.
-- The Homebrew `shellenv` line in `~/.zprofile` is still unmanaged.
+- The Homebrew `shellenv` line that used to live in `~/.zprofile` is now
+  managed in `dotfiles/zshenv`: a guarded loop runs `brew shellenv` from
+  whichever standard prefix (`/opt/homebrew`, then `/usr/local`) exists, so no
+  single prefix is hard-coded.
 
 ### Deferred
 

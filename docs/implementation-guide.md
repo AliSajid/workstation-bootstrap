@@ -253,7 +253,7 @@ Status: done (c21efe3)
 
 ### Task 1.4: GPG agent configuration
 
-Status: done
+Status: done (3c8e428)
 
 - **Goal:** `gpg-agent` works as the SSH agent on a fresh machine.
 - **Read first:** `dotfiles/zshrc` (GPG section). Look for
@@ -274,7 +274,7 @@ Status: done
 
 ### Task 1.5: Manage the Homebrew shell environment
 
-Status: todo (prerequisite: 0.1)
+Status: done
 
 - **Goal:** `~/.zprofile`'s Homebrew `shellenv` line is no longer
   unmanaged (see `docs/migration.md`).
