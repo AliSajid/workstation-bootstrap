@@ -16,7 +16,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | base | `config.toml` | applied: GNU coreutils/findutils/gawk/gnu-sed/gnu-tar/grep/make/wget/tree, gcc, bash, YubiKey tooling (age-plugin-yubikey, ykman, ykpers), bitwarden-cli. `zsh-completions`/`zsh-syntax-highlighting` are zinit snippets in `dotfiles/zshrc`, not Homebrew packages. |
 | dev | `config.dev.toml` | applied: mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), casks (claude-code, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). `anomalyco/tap`/`withgraphite/tap` don't exist; opencode/graphite are in core and as mise tools. |
 | gui | `config.gui.toml` | applied: casks appcleaner, betterzip, firefox. |
-| datasci | `config.datasci.toml` | pending (new layer). |
+| datasci | `config.datasci.toml` | applied: brew jannis-baum/tap/vivify, apache-arrow-glib; casks netlogo, quarto, ollama-app. |
 | cloud | `config.cloud.toml` | pending (new layer). |
 | gaming | `config.gaming.toml` | pending (new layer). |
 | media | `config.media.toml` | pending (new layer). |
@@ -141,10 +141,11 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `multipass` | formula | layer:cloud | cloud | VM management. |
 | `session-manager-plugin` | formula | layer:cloud | cloud | AWS session manager. |
 | `trivy` | formula | layer:cloud | cloud | container scanning. |
-| `netlogo` | formula | layer:datasci | datasci | simulation. |
-| `quarto` | formula | layer:datasci | datasci | document engine. |
-| `ollama-app` | formula | layer:datasci | datasci | local LLM runtime. |
+| `netlogo` | cask | layer:datasci | datasci | simulation. |
+| `quarto` | cask | layer:datasci | datasci | document engine. |
+| `ollama-app` | cask | layer:datasci | datasci | local LLM runtime. |
 | `apache-arrow-glib` | formula | layer:datasci | datasci | Arrow C library. |
+| `vivify` | formula | layer:datasci | datasci | from jannis-baum/tap; data-science tooling. |
 | `exiftool` | formula | layer:media | media | metadata. |
 | `qpdf` | formula | layer:media | media | PDF manipulation. |
 | `transmission-cli` | formula | layer:media | media | torrent client. |

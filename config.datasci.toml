@@ -1,0 +1,24 @@
+# datasci layer: data-science and simulation tooling.
+# Select with `-E datasci`. Opt-in; not part of the personal-mac profile.
+# vivify comes from the jannis-baum/tap (auto-discovered by mise).
+# The quarto CLI is provided by the dev layer (aqua:quarto-dev/quarto-cli);
+# this layer adds the quarto desktop cask, which is a distinct package.
+
+[bootstrap.packages]
+"brew:jannis-baum/tap/vivify" = "latest"
+"brew:apache-arrow-glib" = "latest"
+"brew-cask:netlogo" = "latest"
+"brew-cask:quarto" = "latest"
+"brew-cask:ollama-app" = "latest"
+
+[tasks."workstation:verify:datasci"]
+description = "Verify the datasci layer after bootstrap"
+run = """
+set -eu
+brew list vivify >/dev/null 2>&1 || { echo "missing formula: vivify" >&2; exit 1; }
+brew list apache-arrow-glib >/dev/null 2>&1 || { echo "missing formula: apache-arrow-glib" >&2; exit 1; }
+for cask in netlogo quarto ollama-app; do
+  brew list --cask "$cask" >/dev/null 2>&1 || { echo "missing cask: $cask" >&2; exit 1; }
+done
+echo "datasci layer: ok"
+"""
