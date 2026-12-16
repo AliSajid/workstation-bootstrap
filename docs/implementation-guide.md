@@ -274,7 +274,7 @@ Status: done (3c8e428)
 
 ### Task 1.5: Manage the Homebrew shell environment
 
-Status: done
+Status: done (d5635e4)
 
 - **Goal:** `~/.zprofile`'s Homebrew `shellenv` line is no longer
   unmanaged (see `docs/migration.md`).
@@ -296,7 +296,7 @@ Status: done
 
 ### Task 2.1: Triage the Homebrew inventory
 
-Status: todo (prerequisite: 0.1)
+Status: done
 
 - **Goal:** a reviewed decision table, not a package dump.
 - **Read first:** `migration_data/Brewfile.old` (~290 formulae, 37 casks,
