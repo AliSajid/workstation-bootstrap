@@ -7,6 +7,20 @@ is edited in this task. The 28 `ask` rows were presented to the user as one
 grouped question and are now resolved; their final dispositions are recorded
 in the tables above and summarized in "Resolved ask rows" below.
 
+## Applied layers
+
+Task 2.2 applies this triage, one layer per task. Status of each target layer:
+
+| layer | file | status |
+| --- | --- | --- |
+| base | `config.toml` | applied: GNU coreutils/findutils/gawk/gnu-sed/gnu-tar/grep/make/wget/tree, gcc, bash, YubiKey tooling (age-plugin-yubikey, ykman, ykpers), bitwarden-cli. `zsh-completions`/`zsh-syntax-highlighting` are zinit snippets in `dotfiles/zshrc`, not Homebrew packages. |
+| dev | `config.dev.toml` | pending. |
+| gui | `config.gui.toml` | pending (new layer). |
+| datasci | `config.datasci.toml` | pending (new layer). |
+| cloud | `config.cloud.toml` | pending (new layer). |
+| gaming | `config.gaming.toml` | pending (new layer). |
+| media | `config.media.toml` | pending (new layer). |
+
 ## Decision vocabulary
 
 | decision | meaning |

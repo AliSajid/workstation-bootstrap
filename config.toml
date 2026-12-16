@@ -75,6 +75,23 @@ zprofile = "shims"
 "brew:bat" = "latest"
 "brew:eza" = "latest"  # backs the ls/l/ll/la aliases in dotfiles/zshrc
 "brew:starship" = "latest"  # prompt, initialized at the end of dotfiles/zshrc
+# GNU replacements for the BSD tools that ship with macOS.
+"brew:coreutils" = "latest"
+"brew:findutils" = "latest"
+"brew:gawk" = "latest"
+"brew:gnu-sed" = "latest"
+"brew:gnu-tar" = "latest"
+"brew:grep" = "latest"
+"brew:make" = "latest"
+"brew:wget" = "latest"
+"brew:tree" = "latest"
+"brew:gcc" = "latest"
+"brew:bash" = "latest"
+# YubiKey and credential tooling, alongside gnupg above.
+"brew:age-plugin-yubikey" = "latest"
+"brew:ykman" = "latest"
+"brew:ykpers" = "latest"
+"brew:bitwarden-cli" = "latest"  # credential manager; the GUI app is the `bitwarden` cask
 # The starship config uses Nerd Font glyphs; the terminal font must be set to it.
 "brew-cask:font-fira-code-nerd-font" = "latest"
 "brew-cask:wezterm" = "latest"  # terminal; config in dotfiles/config/wezterm
@@ -89,6 +106,10 @@ description = "Verify the base layer after bootstrap"
 run = """
 set -eu
 for cmd in git gh nvim rg fd jq delta git-lfs gpg hk fzf just bat eza starship tree-sitter lazygit wezterm; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+# GNU replacements ship g-prefixed; `make`/`gcc`/`bash` resolve to the Xcode CLT, so check the GNU names.
+for cmd in gdate gfind gawk gsed gtar ggrep gmake wget tree ykman ykpers age-plugin-yubikey bw; do
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
 for f in ~/.zshrc ~/.zshenv; do zsh -n "$f"; done

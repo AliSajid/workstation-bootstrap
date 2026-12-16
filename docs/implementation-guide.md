@@ -296,7 +296,7 @@ Status: done (d5635e4)
 
 ### Task 2.1: Triage the Homebrew inventory
 
-Status: done
+Status: done (1d7cd55)
 
 - **Goal:** a reviewed decision table, not a package dump.
 - **Read first:** `migration_data/Brewfile.old` (~290 formulae, 37 casks,

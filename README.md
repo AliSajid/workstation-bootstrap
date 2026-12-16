@@ -70,7 +70,7 @@ Each layer is a mise config environment, one file in the repository root:
 
 | Layer | File | Contents |
 | --- | --- | --- |
-| base | `config.toml` | Always loaded. mise settings, shell (zsh/zinit/starship), Git, core CLI packages, WezTerm, Neovim, `hk`, `tree-sitter`, base verification. |
+| base | `config.toml` | Always loaded. mise settings, shell (zsh/zinit/starship), Git, core CLI packages (incl. GNU coreutils/findutils/gawk/gnu-sed/gnu-tar/grep/make/wget/tree, gcc, bash), YubiKey tooling (age-plugin-yubikey, ykman, ykpers), bitwarden-cli, WezTerm, Neovim, `hk`, `tree-sitter`, base verification. |
 | `dev` | `config.dev.toml` | Global default language runtimes (go, java, python, node, rust, perl, uv) and developer CLIs (signing, supply chain, lint, docs). |
 
 Profiles are named sets of layers in `miserc.toml`:
