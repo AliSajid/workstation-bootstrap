@@ -14,7 +14,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | layer | file | status |
 | --- | --- | --- |
 | base | `config.toml` | applied: GNU coreutils/findutils/gawk/gnu-sed/gnu-tar/grep/make/wget/tree, gcc, bash, YubiKey tooling (age-plugin-yubikey, ykman, ykpers), bitwarden-cli. `zsh-completions`/`zsh-syntax-highlighting` are zinit snippets in `dotfiles/zshrc`, not Homebrew packages. |
-| dev | `config.dev.toml` | pending. |
+| dev | `config.dev.toml` | applied: mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), casks (claude-code, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). `anomalyco/tap`/`withgraphite/tap` don't exist; opencode/graphite are in core and as mise tools. |
 | gui | `config.gui.toml` | pending (new layer). |
 | datasci | `config.datasci.toml` | pending (new layer). |
 | cloud | `config.cloud.toml` | pending (new layer). |
@@ -47,8 +47,8 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `riscv-software-src/riscv` | tap | obsolete | — | RISC-V toolchain; dropped (emulators/virtualization bucket). |
 | `slp/krunkit` | tap | obsolete | — | Krunkit emulator; dropped (emulators/virtualization bucket). |
 | `tursodatabase/tap` | tap | obsolete | — | Turso/SQLite server; dropped (emulators/virtualization bucket). |
-| `anomalyco/tap` | tap | layer:dev | dev | OpenCode tooling. |
-| `withgraphite/tap` | tap | layer:dev | dev | Graphite git tooling. |
+| `anomalyco/tap` | tap | mise-tool | dev | tap does not exist; `opencode` is in core and as a mise tool. |
+| `withgraphite/tap` | tap | mise-tool | dev | tap does not exist; `graphite` is in core and as a mise tool. |
 | `jannis-baum/tap` | tap | layer:datasci | datasci | data-science tooling. |
 | `auth0/auth0-cli` | tap | layer:cloud | cloud | Auth0 CLI. |
 | `common-fate/granted` | tap | layer:cloud | cloud | AWS credential tooling. |
@@ -121,22 +121,22 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `cowsay` | formula | obsolete | — | toy. |
 | `fortune` | formula | obsolete | — | toy. |
 | `agg` | formula | obsolete | — | niche one-off asciicast converter. |
-| `llvm` | formula | layer:dev | dev | standalone dev tool. |
-| `flock` | formula | layer:dev | dev | standalone utility. |
-| `nmap` | formula | layer:dev | dev | network scanning. |
-| `tor` | formula | layer:dev | dev | anonymizing proxy. |
-| `pandoc` | formula | layer:dev | dev | document conversion. |
-| `scorecard` | formula | layer:dev | dev | supply-chain scoring. |
-| `gitleaks` | formula | layer:dev | dev | secret scanning. |
-| `cocogitto` | formula | layer:dev | dev | git wrapper. |
-| `bacon` | formula | layer:dev | dev | cargo test runner. |
-| `cfssl` | formula | layer:dev | dev | cert signing. |
-| `mkcert` | formula | layer:dev | dev | local certs. |
-| `claude-code@latest` | formula | layer:dev | dev | coding agent. |
-| `meld` | formula | layer:dev | dev | diff/merge GUI. |
-| `sublime-text` | formula | layer:dev | dev | editor. |
-| `synalyze-it-pro` | formula | layer:dev | dev | IDE. |
-| `jetbrains-toolbox` | formula | layer:dev | dev | IDE manager. |
+| `llvm` | formula | layer:dev | dev | standalone dev tool; no mise tool. |
+| `flock` | formula | layer:dev | dev | standalone utility; no mise tool. |
+| `nmap` | formula | layer:dev | dev | network scanning; no mise tool. |
+| `tor` | formula | layer:dev | dev | anonymizing proxy; no mise tool. |
+| `pandoc` | formula | mise-tool | dev | document conversion; in mise. |
+| `scorecard` | formula | mise-tool | dev | supply-chain scoring; in mise. |
+| `gitleaks` | formula | mise-tool | dev | secret scanning; in mise. |
+| `cocogitto` | formula | mise-tool | dev | git wrapper (`cg`); in mise. |
+| `bacon` | formula | layer:dev | dev | cargo test runner; no mise tool. |
+| `cfssl` | formula | mise-tool | dev | cert signing; in mise. |
+| `mkcert` | formula | mise-tool | dev | local certs; in mise. |
+| `claude-code` | cask | layer:dev | dev | coding agent; cask. |
+| `meld` | cask | layer:dev | dev | diff/merge GUI. |
+| `sublime-text` | cask | layer:dev | dev | editor. |
+| `synalyze-it-pro` | cask | layer:dev | dev | IDE. |
+| `jetbrains-toolbox` | cask | layer:dev | dev | IDE manager. |
 | `gcloud-cli` | formula | layer:cloud | cloud | GCP CLI. |
 | `multipass` | formula | layer:cloud | cloud | VM management. |
 | `session-manager-plugin` | formula | layer:cloud | cloud | AWS session manager. |

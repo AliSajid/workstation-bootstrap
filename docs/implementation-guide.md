@@ -319,7 +319,7 @@ Status: done (1d7cd55)
 
 ### Task 2.2: Apply the triage, one layer per task
 
-Status: todo (prerequisite: 2.1)
+Status: in progress (base applied, e3cfeb9; remaining layers pending user input)
 
 Repeat this task once per target layer (base first, then each role layer).
 

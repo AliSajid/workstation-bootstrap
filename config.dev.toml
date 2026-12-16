@@ -32,11 +32,40 @@ aqua = "2.65.2"
 "npm:hugoblox" = "0.12.8"
 "github:nbafrank/uvr" = "latest"
 
+# Developer CLIs from the Homebrew triage, as mise tools (preferred over brew).
+# opencode/graphite: their taps don't exist, but both are in core and as mise tools.
+opencode = "latest"
+graphite = "latest"
+pandoc = "latest"
+scorecard = "latest"
+gitleaks = "latest"
+cocogitto = "latest"
+cfssl = "latest"
+mkcert = "latest"
+
+# Host-level packages and GUI apps with no mise tool: managed by Homebrew.
+[bootstrap.packages]
+"brew:llvm" = "latest"
+"brew:flock" = "latest"
+"brew:nmap" = "latest"
+"brew:tor" = "latest"
+"brew:bacon" = "latest"
+"brew-cask:claude-code" = "latest"
+"brew-cask:meld" = "latest"
+"brew-cask:sublime-text" = "latest"
+"brew-cask:synalyze-it-pro" = "latest"
+"brew-cask:jetbrains-toolbox" = "latest"
+
 [tasks."workstation:verify:dev"]
 description = "Verify the dev layer after bootstrap"
 run = """
 set -eu
 for cmd in go java python3 node cargo rustc uv perl; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+# Developer CLIs added by this layer. cocogitto provides `cg`.
+for cmd in opencode graphite pandoc scorecard gitleaks cg cfssl mkcert \
+  flock nmap tor bacon; do
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
 echo "dev layer: ok"
