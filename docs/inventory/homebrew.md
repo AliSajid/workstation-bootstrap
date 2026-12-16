@@ -18,7 +18,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | gui | `config.gui.toml` | applied: casks appcleaner, betterzip, firefox. |
 | datasci | `config.datasci.toml` | applied: brew jannis-baum/tap/vivify, apache-arrow-glib; casks netlogo, quarto, ollama-app. |
 | cloud | `config.cloud.toml` | applied: mise tools granted, trivy; brew auth0/auth0-cli/auth0; casks gcloud-cli, multipass, session-manager-plugin. |
-| gaming | `config.gaming.toml` | pending (new layer). |
+| gaming | `config.gaming.toml` | applied: brew freeciv, sdl2-compat, libslirp; casks dosbox, gog-galaxy, renpy, spatterlight. |
 | media | `config.media.toml` | pending (new layer). |
 
 ## Decision vocabulary
@@ -151,10 +151,10 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `transmission-cli` | formula | layer:media | media | torrent client. |
 | `yt-dlp` | formula | layer:media | media | media downloader. |
 | `freeciv` | formula | layer:gaming | gaming | game. |
-| `dosbox` | formula | layer:gaming | gaming | emulator. |
-| `gog-galaxy` | formula | layer:gaming | gaming | game launcher. |
-| `renpy` | formula | layer:gaming | gaming | visual-novel engine. |
-| `spatterlight` | formula | layer:gaming | gaming | terminal game. |
+| `dosbox` | cask | layer:gaming | gaming | emulator. |
+| `gog-galaxy` | cask | layer:gaming | gaming | game launcher. |
+| `renpy` | cask | layer:gaming | gaming | visual-novel engine. |
+| `spatterlight` | cask | layer:gaming | gaming | terminal game. |
 | `sdl2-compat` | formula | layer:gaming | gaming | SDL2 compat shim. |
 | `libslirp` | formula | layer:gaming | gaming | user-mode networking. |
 | `riscv-openocd` | formula | obsolete | — | RISC-V debug; dropped (emulators/virtualization bucket). |

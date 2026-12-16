@@ -75,6 +75,7 @@ Each layer is a mise config environment, one file in the repository root:
 | `gui` | `config.gui.toml` | Personal GUI applications (casks only, no CLI): appcleaner, betterzip, firefox. |
 | `datasci` | `config.datasci.toml` | Data-science tooling: `vivify` (jannis-baum/tap), `apache-arrow-glib`, and casks netlogo, quarto, ollama-app. |
 | `cloud` | `config.cloud.toml` | Cloud and Kubernetes tooling: mise tools `granted`, `trivy`, `auth0` (auth0/auth0-cli tap), and casks gcloud-cli, multipass, session-manager-plugin. |
+| `gaming` | `config.gaming.toml` | Games and runtime deps: `freeciv`, `sdl2-compat`, `libslirp`, and casks dosbox, gog-galaxy, renpy, spatterlight. Installs apps, not save data. |
 
 Profiles are named sets of layers in `miserc.toml`:
 
