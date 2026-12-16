@@ -15,7 +15,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | --- | --- | --- |
 | base | `config.toml` | applied: GNU coreutils/findutils/gawk/gnu-sed/gnu-tar/grep/make/wget/tree, gcc, bash, YubiKey tooling (age-plugin-yubikey, ykman, ykpers), bitwarden-cli. `zsh-completions`/`zsh-syntax-highlighting` are zinit snippets in `dotfiles/zshrc`, not Homebrew packages. |
 | dev | `config.dev.toml` | applied: mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), casks (claude-code, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). `anomalyco/tap`/`withgraphite/tap` don't exist; opencode/graphite are in core and as mise tools. |
-| gui | `config.gui.toml` | pending (new layer). |
+| gui | `config.gui.toml` | applied: casks appcleaner, betterzip, firefox. |
 | datasci | `config.datasci.toml` | pending (new layer). |
 | cloud | `config.cloud.toml` | pending (new layer). |
 | gaming | `config.gaming.toml` | pending (new layer). |

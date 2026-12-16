@@ -72,6 +72,7 @@ Each layer is a mise config environment, one file in the repository root:
 | --- | --- | --- |
 | base | `config.toml` | Always loaded. mise settings, shell (zsh/zinit/starship), Git, core CLI packages (incl. GNU coreutils/findutils/gawk/gnu-sed/gnu-tar/grep/make/wget/tree, gcc, bash), YubiKey tooling (age-plugin-yubikey, ykman, ykpers), bitwarden-cli, WezTerm, Neovim, `hk`, `tree-sitter`, base verification. |
 | `dev` | `config.dev.toml` | Global default language runtimes (go, java, python, node, rust, perl, uv), developer CLIs (signing, supply chain, lint, docs), plus mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), and casks (claude-code, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). |
+| `gui` | `config.gui.toml` | Personal GUI applications (casks only, no CLI): appcleaner, betterzip, firefox. |
 
 Profiles are named sets of layers in `miserc.toml`:
 
