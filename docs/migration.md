@@ -315,6 +315,18 @@ machine from their own secure source.
 - larger Homebrew application inventory
 - mise-managed development tools
 - repositories
+- VS Code extensions: deferred. `migration_data/Brewfile.old` lists 9
+  `vscode` entries (L662–670: catppuccin theme/icons, mise-vscode,
+  remote-ssh/remote-ssh-edit/remote-explorer, swdc-vscode,
+  code-spell-checker, even-better-toml), but the triage table in
+  `docs/inventory/homebrew.md` ("VS Code extensions") lists a different,
+  disjoint set of 9 language-tooling extensions (cpptools, rust-analyzer,
+  golang.go, ms-python.python, ms-python.vscode-pylance, sumneko.lua,
+  redhat.vscode-yaml, dbaeumer.vscode-eslint, esbenp.prettier-vscode).
+  The two sets do not match, and no `visual-studio-code` cask is present in
+  the Brewfile, so the app itself is not managed here. Reconcile the triage
+  rows against the Brewfile and decide whether to manage extensions (and the
+  VS Code cask) in a later task before applying them.
 
 ## Migration rule
 
