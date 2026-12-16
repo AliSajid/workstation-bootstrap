@@ -74,6 +74,7 @@ Each layer is a mise config environment, one file in the repository root:
 | `dev` | `config.dev.toml` | Global default language runtimes (go, java, python, node, rust, perl, uv), developer CLIs (signing, supply chain, lint, docs), plus mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), and casks (claude-code, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). |
 | `gui` | `config.gui.toml` | Personal GUI applications (casks only, no CLI): appcleaner, betterzip, firefox. |
 | `datasci` | `config.datasci.toml` | Data-science tooling: `vivify` (jannis-baum/tap), `apache-arrow-glib`, and casks netlogo, quarto, ollama-app. |
+| `cloud` | `config.cloud.toml` | Cloud and Kubernetes tooling: mise tools `granted`, `trivy`, `auth0` (auth0/auth0-cli tap), and casks gcloud-cli, multipass, session-manager-plugin. |
 
 Profiles are named sets of layers in `miserc.toml`:
 

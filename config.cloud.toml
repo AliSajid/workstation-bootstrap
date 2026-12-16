@@ -1,0 +1,27 @@
+# cloud layer: cloud and Kubernetes tooling.
+# Select with `-E cloud`. Opt-in; not part of the personal-mac profile.
+# granted and trivy are mise tools (preferred over brew). auth0 comes from the
+# auth0/auth0-cli tap (auto-discovered by mise).
+
+[tools]
+granted = "latest"
+trivy = "latest"
+
+[bootstrap.packages]
+"brew:auth0/auth0-cli/auth0" = "latest"
+"brew-cask:gcloud-cli" = "latest"
+"brew-cask:multipass" = "latest"
+"brew-cask:session-manager-plugin" = "latest"
+
+[tasks."workstation:verify:cloud"]
+description = "Verify the cloud layer after bootstrap"
+run = """
+set -eu
+for cmd in granted trivy auth0; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+for cask in gcloud-cli multipass session-manager-plugin; do
+  brew list --cask "$cask" >/dev/null 2>&1 || { echo "missing cask: $cask" >&2; exit 1; }
+done
+echo "cloud layer: ok"
+"""

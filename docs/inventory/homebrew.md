@@ -17,7 +17,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | dev | `config.dev.toml` | applied: mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), casks (claude-code, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). `anomalyco/tap`/`withgraphite/tap` don't exist; opencode/graphite are in core and as mise tools. |
 | gui | `config.gui.toml` | applied: casks appcleaner, betterzip, firefox. |
 | datasci | `config.datasci.toml` | applied: brew jannis-baum/tap/vivify, apache-arrow-glib; casks netlogo, quarto, ollama-app. |
-| cloud | `config.cloud.toml` | pending (new layer). |
+| cloud | `config.cloud.toml` | applied: mise tools granted, trivy; brew auth0/auth0-cli/auth0; casks gcloud-cli, multipass, session-manager-plugin. |
 | gaming | `config.gaming.toml` | pending (new layer). |
 | media | `config.media.toml` | pending (new layer). |
 
@@ -51,7 +51,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `withgraphite/tap` | tap | mise-tool | dev | tap does not exist; `graphite` is in core and as a mise tool. |
 | `jannis-baum/tap` | tap | layer:datasci | datasci | data-science tooling. |
 | `auth0/auth0-cli` | tap | layer:cloud | cloud | Auth0 CLI. |
-| `common-fate/granted` | tap | layer:cloud | cloud | AWS credential tooling. |
+| `common-fate/granted` | tap | mise-tool | cloud | AWS credential tooling; in mise. |
 
 ## Formulae
 
@@ -137,10 +137,10 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `sublime-text` | cask | layer:dev | dev | editor. |
 | `synalyze-it-pro` | cask | layer:dev | dev | IDE. |
 | `jetbrains-toolbox` | cask | layer:dev | dev | IDE manager. |
-| `gcloud-cli` | formula | layer:cloud | cloud | GCP CLI. |
-| `multipass` | formula | layer:cloud | cloud | VM management. |
-| `session-manager-plugin` | formula | layer:cloud | cloud | AWS session manager. |
-| `trivy` | formula | layer:cloud | cloud | container scanning. |
+| `gcloud-cli` | cask | layer:cloud | cloud | GCP CLI. |
+| `multipass` | cask | layer:cloud | cloud | VM management. |
+| `session-manager-plugin` | cask | layer:cloud | cloud | AWS session manager. |
+| `trivy` | formula | mise-tool | cloud | container scanning; in mise. |
 | `netlogo` | cask | layer:datasci | datasci | simulation. |
 | `quarto` | cask | layer:datasci | datasci | document engine. |
 | `ollama-app` | cask | layer:datasci | datasci | local LLM runtime. |

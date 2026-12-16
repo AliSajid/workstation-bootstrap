@@ -319,7 +319,7 @@ Status: done (1d7cd55)
 
 ### Task 2.2: Apply the triage, one layer per task
 
-Status: in progress (base e3cfeb9, dev b5b339b, gui 2457fd5; remaining layers pending user input)
+Status: in progress (base e3cfeb9, dev b5b339b, gui 2457fd5, datasci b51d44f; remaining layers pending user input)
 
 Repeat this task once per target layer (base first, then each role layer).
 
