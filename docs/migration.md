@@ -321,6 +321,18 @@ is managed by bootstrap. No `[bootstrap.services]` entry is added.
 If a service is later wanted running at login, add it under
 `[bootstrap.services]` in the layer that installs its formula.
 
+## jj (Jujutsu)
+
+`jj` was installed as `brew "jj"` on the old Mac
+(`migration_data/Brewfile.old` L304). It is a mise tool, so the `dev` layer
+declares it as `jj = "latest"` in `[tools]` rather than a Homebrew formula.
+Its config (`migration_data/config/jj/config.toml`) is fully portable: the
+`user.name`, `user.email`, and `signing.key` match the reviewed
+`dotfiles/gitconfig`, so it is deployed as a plain symlink
+(`dotfiles/config/jj/config.toml` → `~/.config/jj/config.toml`) with no
+templating. The starship jj modules in `dotfiles/config/starship.toml`
+(L198–238) remain commented out; jj is not yet a prompt module.
+
 ## To review later
 
 - macOS preferences

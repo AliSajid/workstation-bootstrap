@@ -346,7 +346,7 @@ profiles).
 
 ### Task 2.3: Homebrew services
 
-Status: done
+Status: done (26f830b)
 
 - **Goal:** decide which of the old services (`podman`, `tor`,
   `transmission-cli`, `unbound`, `zellij`) should run.

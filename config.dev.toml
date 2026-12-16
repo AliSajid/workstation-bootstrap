@@ -42,6 +42,8 @@ gitleaks = "latest"
 cocogitto = "latest"
 cfssl = "latest"
 mkcert = "latest"
+# jj (Jujutsu) was `brew "jj"`; it is a mise tool, so it moves here.
+jj = "latest"
 
 # Host-level packages and GUI apps with no mise tool: managed by Homebrew.
 [bootstrap.packages]
@@ -56,6 +58,10 @@ mkcert = "latest"
 "brew-cask:synalyze-it-pro" = "latest"
 "brew-cask:jetbrains-toolbox" = "latest"
 
+# jj config: portable as-is (user/signing match gitconfig), so a plain symlink.
+[dotfiles]
+"~/.config/jj/config.toml" = { source = "dotfiles/config/jj/config.toml", mode = "symlink" }
+
 [tasks."workstation:verify:dev"]
 description = "Verify the dev layer after bootstrap"
 run = """
@@ -64,7 +70,7 @@ for cmd in go java python3 node cargo rustc uv perl; do
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
 # Developer CLIs added by this layer. cocogitto provides `cg`.
-for cmd in opencode graphite pandoc scorecard gitleaks cg cfssl mkcert \
+for cmd in opencode graphite pandoc scorecard gitleaks cg cfssl mkcert jj \
   flock nmap tor bacon; do
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
