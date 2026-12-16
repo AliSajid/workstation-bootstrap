@@ -308,6 +308,19 @@ copied with `0600` and the `~/.gnupg` directory is declared `0700`
 `private-keys-v1.d` are never managed here; they are re-created on each
 machine from their own secure source.
 
+## Homebrew services
+
+The old Mac's `brew services list` (`migration_data/brew-services.txt`)
+showed five services, all in status `none` (not running): `podman`, `tor`,
+`transmission-cli`, `unbound`, `zellij`. None was a running daemon, so none
+is managed by bootstrap. No `[bootstrap.services]` entry is added.
+
+`tor` is installed as a Homebrew formula by the `dev` layer
+(`config.dev.toml`), but it is not started as a service; run it on demand.
+`transmission-cli` is installed by the `media` layer; likewise not started.
+If a service is later wanted running at login, add it under
+`[bootstrap.services]` in the layer that installs its formula.
+
 ## To review later
 
 - macOS preferences
