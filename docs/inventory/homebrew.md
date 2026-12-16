@@ -19,7 +19,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | datasci | `config.datasci.toml` | applied: brew jannis-baum/tap/vivify, apache-arrow-glib; casks netlogo, quarto, ollama-app. |
 | cloud | `config.cloud.toml` | applied: mise tools granted, trivy; brew auth0/auth0-cli/auth0; casks gcloud-cli, multipass, session-manager-plugin. |
 | gaming | `config.gaming.toml` | applied: brew freeciv, sdl2-compat, libslirp; casks dosbox, gog-galaxy, renpy, spatterlight. |
-| media | `config.media.toml` | pending (new layer). |
+| media | `config.media.toml` | applied: mise tools exiftool, yt-dlp; brew qpdf, transmission-cli; cask transmission. |
 
 ## Decision vocabulary
 
@@ -146,10 +146,10 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `ollama-app` | cask | layer:datasci | datasci | local LLM runtime. |
 | `apache-arrow-glib` | formula | layer:datasci | datasci | Arrow C library. |
 | `vivify` | formula | layer:datasci | datasci | from jannis-baum/tap; data-science tooling. |
-| `exiftool` | formula | layer:media | media | metadata. |
+| `exiftool` | formula | mise-tool | media | metadata; in mise. |
 | `qpdf` | formula | layer:media | media | PDF manipulation. |
 | `transmission-cli` | formula | layer:media | media | torrent client. |
-| `yt-dlp` | formula | layer:media | media | media downloader. |
+| `yt-dlp` | formula | mise-tool | media | media downloader; in mise. |
 | `freeciv` | formula | layer:gaming | gaming | game. |
 | `dosbox` | cask | layer:gaming | gaming | emulator. |
 | `gog-galaxy` | cask | layer:gaming | gaming | game launcher. |
@@ -241,6 +241,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `font-opendyslexic-nerd-font` | cask | obsolete | — | extra font; dropped (fonts bucket). |
 | `font-source-code-pro` | cask | obsolete | — | extra font; dropped (fonts bucket). |
 | `bitwarden-cli` | cask | base | base | credential manager; core security tooling. |
+| `transmission` | cask | layer:media | media | torrent client GUI. |
 
 ## VS Code extensions
 

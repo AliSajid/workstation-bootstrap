@@ -1,0 +1,27 @@
+# media layer: media and metadata tooling.
+# Select with `-E media`. Opt-in; not part of the personal-mac profile.
+# exiftool and yt-dlp are mise tools (preferred over brew). qpdf and
+# transmission-cli are Homebrew formulae; transmission is the cask.
+
+[tools]
+exiftool = "latest"
+yt-dlp = "latest"
+
+[bootstrap.packages]
+"brew:qpdf" = "latest"
+"brew:transmission-cli" = "latest"
+"brew-cask:transmission" = "latest"
+
+[tasks."workstation:verify:media"]
+description = "Verify the media layer after bootstrap"
+run = """
+set -eu
+for cmd in exiftool yt-dlp; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+for formula in qpdf transmission-cli; do
+  brew list "$formula" >/dev/null 2>&1 || { echo "missing formula: $formula" >&2; exit 1; }
+done
+brew list --cask transmission >/dev/null 2>&1 || { echo "missing cask: transmission" >&2; exit 1; }
+echo "media layer: ok"
+"""

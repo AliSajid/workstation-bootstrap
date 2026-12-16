@@ -76,6 +76,7 @@ Each layer is a mise config environment, one file in the repository root:
 | `datasci` | `config.datasci.toml` | Data-science tooling: `vivify` (jannis-baum/tap), `apache-arrow-glib`, and casks netlogo, quarto, ollama-app. |
 | `cloud` | `config.cloud.toml` | Cloud and Kubernetes tooling: mise tools `granted`, `trivy`, `auth0` (auth0/auth0-cli tap), and casks gcloud-cli, multipass, session-manager-plugin. |
 | `gaming` | `config.gaming.toml` | Games and runtime deps: `freeciv`, `sdl2-compat`, `libslirp`, and casks dosbox, gog-galaxy, renpy, spatterlight. Installs apps, not save data. |
+| `media` | `config.media.toml` | Media and metadata tooling: mise tools `exiftool`, `yt-dlp`, Homebrew `qpdf`, `transmission-cli`, and cask transmission. |
 
 Profiles are named sets of layers in `miserc.toml`:
 
@@ -88,9 +89,8 @@ A machine's selection is saved in the untracked `miserc.local.toml`
 `--save-env`. Machine-local overrides go in `config.local.toml` (also
 untracked).
 
-Planned layers, created when a task needs them: `datasci` (R, Quarto),
-`cloud` (Kubernetes/cloud CLIs), `gaming`/`media` (GUI apps, not their
-data), and Linux platform layers. See `AGENTS.md` for the layer rules.
+Planned layers, created when a task needs them: Linux platform layers.
+See `AGENTS.md` for the layer rules.
 
 ## What is managed today
 
