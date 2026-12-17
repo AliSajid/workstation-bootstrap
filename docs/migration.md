@@ -365,6 +365,23 @@ The `--style` line keeps its original `numbers,changes,header,grid` value even
 though its comment says "but no grid"; the inconsistency is from the source and
 is left untouched.
 
+## k9s
+
+`k9s` was installed as `brew "k9s"` on the old Mac
+(`migration_data/Brewfile.old` L314). It is a Homebrew formula, so the `cloud`
+layer declares it as `brew:k9s` in `[bootstrap.packages]`. Its config
+(`migration_data/config/k9s/config.yaml`) and resource aliases
+(`migration_data/config/k9s/aliases.yaml`) are migrated as per-file symlinks:
+`dotfiles/config/k9s/config.yaml` → `~/.config/k9s/config.yaml` and
+`dotfiles/config/k9s/aliases.yaml` → `~/.config/k9s/aliases.yaml`. Per-file
+links keep k9s's own runtime files (screen dumps, clusters, contexts) out of
+the repository. The old config's `screenDumpDir` pointed at a hard-coded home
+path (`/Users/aimami/Library/Application Support/k9s/screen-dumps`) and is
+runtime state, so it is dropped; k9s recreates its dump directory on demand.
+The empty `migration_data/config/k9s/skins/` directory is skipped. No
+`clusters/`, contexts, or tokens were present, so nothing credential-bearing is
+migrated.
+
 ## To review later
 
 - macOS preferences
