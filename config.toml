@@ -39,6 +39,9 @@ zprofile = "shims"
 # installed by base; excludesfile's ~ is expanded by git, so it stays portable.
 "~/.gitconfig" = { source = "dotfiles/gitconfig", mode = "symlink" }
 "~/.gitignore_global" = { source = "dotfiles/gitignore_global", mode = "symlink" }
+# gh: only config.yml (protocol, prompt, aliases) is portable. hosts.yml holds
+# per-host auth and is never migrated; re-authenticate with `gh auth login`.
+"~/.config/gh/config.yml" = { source = "dotfiles/config/gh/config.yml", mode = "symlink" }
 # SSH: copied (not symlinked) with 0600, because ssh refuses a group/world-
 # writable config and a symlink into the repo would be world-readable. Only
 # public hosts live here; private hosts are included from ~/.ssh/config.d/.
@@ -113,7 +116,7 @@ for cmd in gdate gfind gawk gsed gtar ggrep gmake wget tree ykman ykpers age-plu
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
 for f in ~/.zshrc ~/.zshenv; do zsh -n "$f"; done
-for f in ~/.config/starship.toml ~/.config/wezterm/wezterm.lua ~/.config/wezterm/keys.lua ~/.config/nvim/init.lua; do
+for f in ~/.config/starship.toml ~/.config/wezterm/wezterm.lua ~/.config/wezterm/keys.lua ~/.config/nvim/init.lua ~/.config/gh/config.yml; do
   test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
 done
 test -L ~/.gitconfig || { echo "missing symlink: ~/.gitconfig" >&2; exit 1; }

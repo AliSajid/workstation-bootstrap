@@ -333,6 +333,16 @@ Its config (`migration_data/config/jj/config.toml`) is fully portable: the
 templating. The starship jj modules in `dotfiles/config/starship.toml`
 (L198–238) remain commented out; jj is not yet a prompt module.
 
+## gh (GitHub CLI)
+
+`gh` is installed by base (`brew:gh`). Only `config.yml`
+(`migration_data/config/gh/config.yml`) is migrated: it holds the protocol
+(`https`), the prompt setting, and the `co: pr checkout` alias, all portable.
+It is deployed as a plain symlink (`dotfiles/config/gh/config.yml` →
+`~/.config/gh/config.yml`). `hosts.yml` is **never** migrated: it holds
+per-host authentication state, so each machine re-authenticates with
+`gh auth login`.
+
 ## To review later
 
 - macOS preferences
