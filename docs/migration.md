@@ -382,6 +382,22 @@ The empty `migration_data/config/k9s/skins/` directory is skipped. No
 `clusters/`, contexts, or tokens were present, so nothing credential-bearing is
 migrated.
 
+## karabiner
+
+`karabiner-elements` was installed as `cask "karabiner-elements"` on the old
+Mac (`migration_data/Brewfile.old` L619). Its config
+(`migration_data/config/karabiner/karabiner.json`) is small and portable: one
+"Default profile" remapping caps_lock to left_control when combined with other
+keys and to escape when pressed alone, with the menu-bar item hidden and a
+virtual HID keyboard set to ansi. Two `complex_modifications/*.json` templates
+duplicate or vary that same caps_lock rule. The config is macOS-only, and no
+`macos` platform layer exists yet. It is **not migrated**: the user chose to
+skip it, so no cask or dotfile is declared and no `macos` layer is created. If
+the caps_lock remap is wanted later, re-add `brew-cask:karabiner-elements` and
+`~/.config/karabiner/karabiner.json` in a `macos` layer (or Phase 4 macOS
+defaults). The `automatic_backups/` directory is runtime state and is not
+migrated.
+
 ## To review later
 
 - macOS preferences
