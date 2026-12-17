@@ -426,6 +426,58 @@ workspaces, which base already provides. If a multiplexer is wanted later,
 re-add `brew:tmux` (or `brew:zellij`) plus its config; `tmuxinator` is not
 worth migrating on its own.
 
+## nushell
+
+`nushell` was installed as `brew "nushell"` on the old Mac
+(`migration_data/Brewfile.old` L406). Its config
+(`migration_data/config/nushell/config.nu`, `env.nu`) is portable (no paths or
+credentials). It is **not migrated**: the user chose to skip it, so no formula
+or dotfile is declared. Nushell is a secondary shell; the base layer uses zsh
+(zinit + starship), so a second shell is not part of this workstation's managed
+state. If it is wanted later, re-add `brew:nushell` plus
+`~/.config/nushell/config.nu` and `env.nu`.
+
+## clojure
+
+`clojure` has no Homebrew formula on the old Mac; the language itself is a mise
+tool, so it is declared in the `dev` layer as `clojure = "latest"`
+(`config.dev.toml`). Its config is portable: `deps.edn` (a `repl/conjure`
+alias) and `tools/tools.edn` (the `tools.tools` dependency) are deployed as
+plain symlinks to `~/.config/clojure/deps.edn` and
+`~/.config/clojure/tools/tools.edn`. `migration_data/config/clojure/.cpcache/`
+is a runtime cache and is not migrated.
+
+## mpv
+
+`mpv` has no Homebrew formula or cask on the old Mac, and
+`migration_data/config/mpv/` is empty. There is nothing to migrate.
+
+## vale
+
+`vale` was installed as `brew "vale"` on the old Mac
+(`migration_data/Brewfile.old` L540). Its config
+(`migration_data/config/vale/.vale.ini`) is portable, but
+`migration_data/config/vale/vale-styles/` is empty. It is **not migrated**: the
+user chose to skip it, so no formula or dotfile is declared. If it is wanted
+later, re-add `brew:vale` plus `~/.config/vale/.vale.ini` and a styles
+directory.
+
+## rstudio
+
+`rstudio` has no Homebrew cask on the old Mac. Its config
+(`migration_data/config/rstudio/rstudio-prefs.json`) is **not migrated**: it
+hard-codes `/Users/aimami/...` paths and carries an institutional
+`document_author` ("CDRL"), so it is application-managed/institutional state
+that must not be overridden. If RStudio is wanted later, install it and let it
+generate a fresh prefs file.
+
+## R
+
+`R` was installed as `brew "r"` on the old Mac
+(`migration_data/Brewfile.old` L464). Its config directories
+(`migration_data/config/R/marginaleffects/`, `rsconnect/accounts/`,
+`rsconnect/servers/`) are all empty. There is nothing to migrate.
+
 ## To review later
 
 - macOS preferences

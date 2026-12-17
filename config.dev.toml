@@ -44,6 +44,9 @@ cfssl = "latest"
 mkcert = "latest"
 # jj (Jujutsu) was `brew "jj"`; it is a mise tool, so it moves here.
 jj = "latest"
+# clojure: no Homebrew formula on the old Mac; the language itself is a mise
+# tool, so it lives here alongside its config (see [dotfiles] below).
+clojure = "latest"
 
 # Host-level packages and GUI apps with no mise tool: managed by Homebrew.
 [bootstrap.packages]
@@ -59,14 +62,17 @@ jj = "latest"
 "brew-cask:jetbrains-toolbox" = "latest"
 
 # jj config: portable as-is (user/signing match gitconfig), so a plain symlink.
+# clojure config: portable as-is (deps.edn + tools.edn), so plain symlinks.
 [dotfiles]
 "~/.config/jj/config.toml" = { source = "dotfiles/config/jj/config.toml", mode = "symlink" }
+"~/.config/clojure/deps.edn" = { source = "dotfiles/config/clojure/deps.edn", mode = "symlink" }
+"~/.config/clojure/tools/tools.edn" = { source = "dotfiles/config/clojure/tools/tools.edn", mode = "symlink" }
 
 [tasks."workstation:verify:dev"]
 description = "Verify the dev layer after bootstrap"
 run = """
 set -eu
-for cmd in go java python3 node cargo rustc uv perl; do
+for cmd in go java python3 node cargo rustc uv perl clojure; do
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
 # Developer CLIs added by this layer. cocogitto provides `cg`.
