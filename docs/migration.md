@@ -413,6 +413,19 @@ workstation's managed state. If a unified upgrade command is wanted later,
 re-add `brew:topgrade` and `~/.config/topgrade.toml`, trimming the brew steps
 to avoid double-upgrading.
 
+## tmux / zellij
+
+`tmux` (`migration_data/Brewfile.old` L524), `zellij` (L568), and
+`tmuxinator` (L526) were installed on the old Mac. Their configs are portable:
+`tmux/tmux.conf.local` is the gpakosz template (no machine-specific paths),
+`zellij/config.kdl` is portable keybinds, and `tmuxinator/pwd.yml` is just the
+default template (a vim/guard/rails example, not a real project). They are
+**not migrated**: the user chose to skip both, so no formula or dotfile is
+declared. Both are terminal multiplexers that overlap with WezTerm's panes and
+workspaces, which base already provides. If a multiplexer is wanted later,
+re-add `brew:tmux` (or `brew:zellij`) plus its config; `tmuxinator` is not
+worth migrating on its own.
+
 ## To review later
 
 - macOS preferences
