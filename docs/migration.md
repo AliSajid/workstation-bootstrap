@@ -343,6 +343,14 @@ It is deployed as a plain symlink (`dotfiles/config/gh/config.yml` →
 per-host authentication state, so each machine re-authenticates with
 `gh auth login`.
 
+## lazygit
+
+`lazygit` is installed by base (`brew:lazygit`) and is used by the Neovim
+config. Its config on the old Mac
+(`migration_data/config/lazygit/config.yml`) is empty (0 bytes), so there is
+no portable configuration to migrate. No dotfile is deployed; lazygit runs
+with its built-in defaults.
+
 ## To review later
 
 - macOS preferences
