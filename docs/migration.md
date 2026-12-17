@@ -351,6 +351,20 @@ config. Its config on the old Mac
 no portable configuration to migrate. No dotfile is deployed; lazygit runs
 with its built-in defaults.
 
+## bat
+
+`bat` is installed by base (`brew:bat`). Its config
+(`migration_data/config/bat/config`) and the four Catppuccin themes it
+references (`migration_data/config/bat/themes/`) are migrated as per-file
+symlinks: `dotfiles/config/bat/config` → `~/.config/bat/config` and each
+`Catppuccin *.tmTheme` → `~/.config/bat/themes/`. Per-file links keep bat's
+own runtime files out of the repository. The config selects `Catppuccin Latte`
+(a light theme) inside a dark terminal stack (WezTerm/Neovim Frappé, starship
+Macchiato); this is the old Mac's intent and is preserved as-is, not changed.
+The `--style` line keeps its original `numbers,changes,header,grid` value even
+though its comment says "but no grid"; the inconsistency is from the source and
+is left untouched.
+
 ## To review later
 
 - macOS preferences

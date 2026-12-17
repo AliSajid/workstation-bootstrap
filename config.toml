@@ -55,6 +55,15 @@ zprofile = "shims"
 # never land in the repository. keys.lua is loaded by wezterm.lua via require.
 "~/.config/wezterm/wezterm.lua" = { source = "dotfiles/config/wezterm/wezterm.lua", mode = "symlink" }
 "~/.config/wezterm/keys.lua" = { source = "dotfiles/config/wezterm/keys.lua", mode = "symlink" }
+# bat: config plus the Catppuccin themes it references. Per-file links so bat's
+# own runtime files never land in the repository. The config selects "Catppuccin
+# Latte" (a light theme) in a dark terminal stack (WezTerm/Neovim Frappé,
+# starship Macchiato); preserved as the old Mac's intent, not changed here.
+"~/.config/bat/config" = { source = "dotfiles/config/bat/config", mode = "symlink" }
+"~/.config/bat/themes/Catppuccin Frappe.tmTheme" = { source = "dotfiles/config/bat/themes/Catppuccin Frappe.tmTheme", mode = "symlink" }
+"~/.config/bat/themes/Catppuccin Latte.tmTheme" = { source = "dotfiles/config/bat/themes/Catppuccin Latte.tmTheme", mode = "symlink" }
+"~/.config/bat/themes/Catppuccin Macchiato.tmTheme" = { source = "dotfiles/config/bat/themes/Catppuccin Macchiato.tmTheme", mode = "symlink" }
+"~/.config/bat/themes/Catppuccin Mocha.tmTheme" = { source = "dotfiles/config/bat/themes/Catppuccin Mocha.tmTheme", mode = "symlink" }
 
 # gpg refuses a group/world-readable home directory, so declare it 0700. The
 # directories step runs before dotfiles, so it exists before gpg-agent.conf lands.
@@ -116,7 +125,7 @@ for cmd in gdate gfind gawk gsed gtar ggrep gmake wget tree ykman ykpers age-plu
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
 for f in ~/.zshrc ~/.zshenv; do zsh -n "$f"; done
-for f in ~/.config/starship.toml ~/.config/wezterm/wezterm.lua ~/.config/wezterm/keys.lua ~/.config/nvim/init.lua ~/.config/gh/config.yml; do
+for f in ~/.config/starship.toml ~/.config/wezterm/wezterm.lua ~/.config/wezterm/keys.lua ~/.config/nvim/init.lua ~/.config/gh/config.yml ~/.config/bat/config; do
   test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
 done
 test -L ~/.gitconfig || { echo "missing symlink: ~/.gitconfig" >&2; exit 1; }
