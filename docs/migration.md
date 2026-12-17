@@ -398,6 +398,21 @@ the caps_lock remap is wanted later, re-add `brew-cask:karabiner-elements` and
 defaults). The `automatic_backups/` directory is runtime state and is not
 migrated.
 
+## topgrade
+
+`topgrade` was installed as `brew "topgrade"` on the old Mac
+(`migration_data/Brewfile.old` L528). Its config
+(`migration_data/config/topgrade.toml`) is portable (no paths or credentials),
+and `migration_data/config/topgrade.d/` is empty. It is **not migrated**: the
+user chose to skip it, so no formula or dotfile is declared. Its `only` list
+(`system`, `emacs`, `rustup`, `brew_cask`, `brew_formula`, `shell`,
+`containers`, `myrepos`, `tldr`) overlaps with `mise bootstrap --upgrade` for
+the brew steps, and the remaining steps (system updates via Software Update,
+rustup, shell, containers, myrepos, tldr, emacs) are not part of this
+workstation's managed state. If a unified upgrade command is wanted later,
+re-add `brew:topgrade` and `~/.config/topgrade.toml`, trimming the brew steps
+to avoid double-upgrading.
+
 ## To review later
 
 - macOS preferences
