@@ -198,3 +198,9 @@ value = "0.875"
 domain = "NSGlobalDomain"
 key = "com.apple.mouse.scaling"
 value = "2.5"
+
+# The old Mac showed the mouse pointer in screenshots (showsClicks, off by
+# default). The other keys in this domain are runtime state, so only this one is
+# declared.
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
+showsClicks = true
