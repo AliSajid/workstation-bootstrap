@@ -153,3 +153,9 @@ tilesize = 57
 domain = "com.apple.dock"
 key = "wvous-br-corner"
 value = 14
+
+# The old Mac's com.apple.finder domain had one non-default scalar preference:
+# list view. The rest were defaults or per-folder runtime state.
+[bootstrap.settings.macos.finder]
+# List view instead of the default icon view.
+preferred_view_style = "list"
