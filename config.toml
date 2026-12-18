@@ -159,3 +159,20 @@ value = 14
 [bootstrap.settings.macos.finder]
 # List view instead of the default icon view.
 preferred_view_style = "list"
+
+# The old Mac's keyboard preferences (NSGlobalDomain) had two non-default
+# scalar preferences: F1-F12 act as standard function keys, and a held key
+# repeats instead of offering accents.
+[bootstrap.settings.macos.keyboard]
+# F1-F12 act as standard function keys (the default is media keys).
+fn_state = true
+# A held key repeats instead of offering accents (the default offers accents).
+press_and_hold = false
+
+# The key-repeat toggle lives in com.apple.Accessibility, which mise's keyboard
+# sub-table does not cover. Declared as a defaults entry so it does not replace
+# the whole domain.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.Accessibility"
+key = "KeyRepeatEnabled"
+value = 1
