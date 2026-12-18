@@ -189,3 +189,12 @@ tap_to_click = false
 domain = "NSGlobalDomain"
 key = "com.apple.trackpad.scaling"
 value = "0.875"
+
+# The old Mac's mouse pointer speed was set to the fastest (2.5; the default is
+# 0.5). It lives in NSGlobalDomain, which mise has no mouse sub-table for, so it
+# is a defaults entry. The per-device AppleMultitouchMouse blocks are runtime
+# state the system manages, not durable intent, so they are not declared.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.scaling"
+value = "2.5"
