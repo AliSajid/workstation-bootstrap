@@ -123,8 +123,7 @@ Base:
 `dev`: the runtimes and CLIs listed in `config.dev.toml`, and the
 `workstation:verify:dev` task.
 
-Still to review: LaunchAgents and the larger
-Homebrew/application inventory.
+Still to review: the larger Homebrew/application inventory.
 
 ## Design principles
 

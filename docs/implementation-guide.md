@@ -423,7 +423,13 @@ no durable intent, so nothing was declared. See `docs/migration.md`
 
 ### Task 4.2: LaunchAgents
 
-Status: todo (prerequisite: 4.1)
+Status: done (prerequisite: 4.1)
+
+Decision: no user LaunchAgent is durable intent, so nothing is declared via
+`[bootstrap.macos.launchd]`. All 13 in `migration_data/launch-agents.txt` are
+app-managed (MathWorks, SteamClean, GPG agent ×2, Keybase ×3, git maintenance
+×3) or Homebrew services (emacs-plus@28/@31, postgresql@14 — Task 2.3 "manage
+none"). See `docs/migration.md` "LaunchAgents".
 
 - **Goal:** recreate only user LaunchAgents that the user wants.
 - **Read first:** `migration_data/launch-agents.txt` (user agents),

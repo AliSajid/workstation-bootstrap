@@ -515,9 +515,26 @@ generate a fresh prefs file.
 (`migration_data/config/R/marginaleffects/`, `rsconnect/accounts/`,
 `rsconnect/servers/`) are all empty. There is nothing to migrate.
 
+## LaunchAgents
+
+`migration_data/launch-agents.txt` lists 13 user LaunchAgents. None is a
+personal job, so nothing is declared via `[bootstrap.macos.launchd]`:
+
+- **App-managed** (recreated by the app on install, not durable intent):
+  `com.mathworks.mathworksservicehost.agent`,
+  `com.valvesoftware.steamclean`, `gnupg.gpg-agent`,
+  `gnupg.gpg-agent-symlink`, `keybase.kbfs`, `keybase.service`,
+  `keybase.updater`, `org.git-scm.git.daily`, `org.git-scm.git.hourly`,
+  `org.git-scm.git.weekly`.
+- **Homebrew services** (Task 2.3 decided "manage none"):
+  `homebrew.mxcl.emacs-plus@28`, `homebrew.mxcl.emacs-plus@31`,
+  `homebrew.mxcl.postgresql@14`.
+
+`global_launch_agents.txt` and `global_launch_daemons.txt` are vendor/system
+units (Adobe, Citrix, Jamf, Microsoft, GPGTools, xquartz) and are not ours.
+
 ## To review later
 
-- LaunchAgents
 - larger Homebrew application inventory
 - mise-managed development tools
 - repositories
