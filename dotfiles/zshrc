@@ -160,3 +160,10 @@ mkcd() {
 # (dotfiles/config/starship.toml). Initialized last so it wraps the final
 # keymap and hooks. Needs a Nerd Font in the terminal (FiraCode Nerd Font).
 (( $+commands[starship] )) && eval "$(starship init zsh)"
+
+# nvm coexists with mise's `node = "22"` (dev layer): mise provides the global
+# default, nvm handles per-project overrides via .nvmrc. Guarded so a machine
+# without nvm still starts a clean shell.
+export NVM_DIR="$HOME/.config/nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
