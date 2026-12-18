@@ -122,7 +122,7 @@ removed. `git_develop_branch` still returns `next`.
 
 ### Deferred
 
-- GPG, macOS preferences, and LaunchAgents are not yet migrated.
+- GPG and LaunchAgents are not yet migrated.
   See `docs/implementation-guide.md` for the ordered plan.
 
 ## WezTerm
@@ -321,6 +321,43 @@ is managed by bootstrap. No `[bootstrap.services]` entry is added.
 If a service is later wanted running at login, add it under
 `[bootstrap.services]` in the layer that installs its formula.
 
+## macOS preferences
+
+The old Mac's `defaults` dump (`migration_data/mac-defaults.txt`, ~88k lines)
+was searched group by group; only deliberately set, non-default scalars are
+declared, each with a comment in `config.toml` explaining its effect. The
+remaining keys in every domain were defaults, per-app text-editing state,
+window positions, recent-items lists, or system-managed runtime state, so they
+are not migrated. mise ignores these sections on Linux, so they live in base.
+
+- **Dock** (`com.apple.dock`): `show_recents = false` (hide the "recent apps"
+  section), `tilesize = 57` (icon size; default 48), and `wvous-br-corner = 14`
+  (a bottom-right hot corner, declared as a `defaults_entries` row so it does
+  not replace the whole domain).
+- **Finder** (`com.apple.finder`): `preferred_view_style = "list"` (list view
+  instead of the default icon view).
+- **Keyboard / key repeat**: `fn_state = true` (F1-F12 act as standard function
+  keys) and `press_and_hold = false` (a held key repeats instead of offering
+  accents), plus `KeyRepeatEnabled = 1` in `com.apple.Accessibility` (a
+  `defaults_entries` row, since mise's keyboard sub-table does not cover it).
+- **Trackpad**: `tap_to_click = false` (tap-to-click disabled) and
+  `com.apple.trackpad.scaling = "0.875"` in `NSGlobalDomain` (faster scroll;
+  default 0.5, a `defaults_entries` row).
+- **Mouse**: `com.apple.mouse.scaling = "2.5"` in `NSGlobalDomain` (fastest
+  pointer speed; default 0.5, a `defaults_entries` row). The per-device
+  `com.apple.AppleMultitouchMouse` blocks are runtime state the system manages,
+  so they are not declared.
+- **Screenshots** (`com.apple.screencapture`): `showsClicks = true` (show the
+  mouse pointer in screenshots; off by default).
+- **General** (`NSGlobalDomain`): `NSQuitAlwaysKeepsWindows = 1` (keep windows
+  open when an app quits), `AppleSpacesSwitchOnActivate = 1` (switch to an app's
+  space when its Dock icon is selected), and `AppleScrollerPagingBehavior = 1`
+  (jump to the top/bottom when scrolling past an edge).
+- **Login window** (`com.apple.loginwindow`): no durable intent. The domain was
+  empty in one place and held only runtime/system-managed keys elsewhere
+  (`MiniBuddyLaunch`, a window frame, `TALLogoutReason`,
+  `TALLogoutSavesState`, `oneTimeSSMigrationComplete`), so nothing is declared.
+
 ## jj (Jujutsu)
 
 `jj` was installed as `brew "jj"` on the old Mac
@@ -480,7 +517,6 @@ generate a fresh prefs file.
 
 ## To review later
 
-- macOS preferences
 - LaunchAgents
 - larger Homebrew application inventory
 - mise-managed development tools

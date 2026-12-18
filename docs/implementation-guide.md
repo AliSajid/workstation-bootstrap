@@ -396,7 +396,11 @@ exception the user asks for in `docs/migration.md`.
 
 ### Task 4.1: macOS defaults, one group at a time
 
-Status: todo (prerequisite: 0.1)
+Status: done (prerequisite: 0.1). All eight groups the user selected are
+managed in base (`config.toml`): Dock, Finder, keyboard/key repeat, trackpad,
+mouse, screenshots, and general (NSGlobalDomain). The login-window group held
+no durable intent, so nothing was declared. See `docs/migration.md`
+"macOS preferences".
 
 - **Goal:** intentional macOS preferences are declarative.
 - **Read first:** `mise bootstrap macos --help`; the `[bootstrap.settings.macos]`
