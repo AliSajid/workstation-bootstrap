@@ -176,3 +176,16 @@ press_and_hold = false
 domain = "com.apple.Accessibility"
 key = "KeyRepeatEnabled"
 value = 1
+
+# The old Mac's trackpad preferences had two non-default settings: tap-to-click
+# was disabled, and trackpad scrolling was faster than the default.
+[bootstrap.settings.macos.trackpad]
+# Tap-to-click disabled (the default is enabled).
+tap_to_click = false
+
+# Trackpad scroll speed 0.875 (the default is 0.5). It lives in NSGlobalDomain,
+# which mise's trackpad sub-table does not cover, so it is a defaults entry.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.scaling"
+value = "0.875"
