@@ -135,3 +135,21 @@ git config --global --list >/dev/null
 test -d ~/.local/share/zinit/zinit.git || { echo "missing zinit checkout" >&2; exit 1; }
 echo "base layer: ok"
 """
+
+# macOS user preferences. mise ignores these sections on Linux, so they live in
+# base: every macOS machine should have them. The old Mac's Dock domain
+# (migration_data/mac-defaults.txt, com.apple.dock) had three non-default scalar
+# preferences; the rest were defaults or machine-specific runtime state.
+[bootstrap.settings.macos.dock]
+# Hide the "recent apps" section in the Dock (the default shows it).
+show_recents = false
+# Icon size 57 (the default is 48).
+tilesize = 57
+
+# Bottom-right hot corner; a non-default value from the old Mac's Dock domain.
+# Declared as a defaults entry (not a raw domain) so it does not replace the
+# whole com.apple.dock domain.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.dock"
+key = "wvous-br-corner"
+value = 14
