@@ -204,3 +204,14 @@ value = "2.5"
 # declared.
 [bootstrap.settings.macos.defaults."com.apple.screencapture"]
 showsClicks = true
+
+# The old Mac's general (NSGlobalDomain) preferences had three non-default
+# scalar settings. The rest of the domain was defaults, per-app text-editing
+# state, or runtime data, so only these are declared.
+[bootstrap.settings.macos.defaults."NSGlobalDomain"]
+# Keep windows open when an app quits (the default closes them).
+NSQuitAlwaysKeepsWindows = 1
+# Switch to an app's space when its Dock icon is selected (off by default).
+AppleSpacesSwitchOnActivate = 1
+# Jump to the top/bottom when scrolling past an edge (off by default).
+AppleScrollerPagingBehavior = 1
