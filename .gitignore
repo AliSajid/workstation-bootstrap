@@ -220,3 +220,5 @@ mise-cache/
 .opencode/cache/
 .opencode/tmp/
 .opencode/*.sqlite*
+# OpenCode run-continuation and ralph-loop runtime state
+.omo/
