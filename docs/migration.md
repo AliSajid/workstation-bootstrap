@@ -485,13 +485,16 @@ state. If it is wanted later, re-add `brew:nushell` plus
 
 ## clojure
 
-`clojure` has no Homebrew formula on the old Mac; the language itself is a mise
-tool, so it is declared in the `dev` layer as `clojure = "latest"`
-(`config.dev.toml`). Its config is portable: `deps.edn` (a `repl/conjure`
-alias) and `tools/tools.edn` (the `tools.tools` dependency) are deployed as
-plain symlinks to `~/.config/clojure/deps.edn` and
-`~/.config/clojure/tools/tools.edn`. `migration_data/config/clojure/.cpcache/`
-is a runtime cache and is not migrated.
+**Not migrated.** `clojure` has no Homebrew formula on the old Mac; the
+language itself is a mise tool, but its only mise backend is
+`vfox:jdx/vfox-clojure`, and base sets `disable_backends = ["asdf", "vfox",
+"ubi"]` (`config.toml`). With vfox disabled the tool cannot install, so
+`workstation:verify:dev` could never pass. The user chose to drop it: the
+`clojure = "latest"` declaration, its `deps.edn` / `tools/tools.edn` dotfiles,
+and the `clojure` entry in the `workstation:verify:dev` loop were all removed
+from the `dev` layer. `migration_data/config/clojure/.cpcache/` is a runtime
+cache and was never migrated. If Clojure is wanted later, re-add the tool and
+its config, and enable the vfox backend (or find another install path).
 
 ## mpv
 

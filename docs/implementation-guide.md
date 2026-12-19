@@ -381,7 +381,7 @@ Do one application per task, in this order (most-used first). For each:
 | 3.6 | `karabiner` | macOS-only; base or a `macos` platform file. Large JSON; keep only rules the user confirms. |
 | 3.7 | `topgrade` | Check whether it conflicts with `mise bootstrap --upgrade`; ask the user before keeping it. |
 | 3.8 | `tmux`, `zellij` | Ask whether either is still used now that WezTerm has panes and workspaces. Default: do not migrate. |
-| 3.9 | `nushell`, `clojure`, `mpv`, `vale`, `rstudio`, `R` | One task each, only if the user confirms use. `rstudio`/`R` go in `datasci`. |
+| 3.9 | `nushell`, `clojure`, `mpv`, `vale`, `rstudio`, `R` | One task each, only if the user confirms use. `rstudio`/`R` go in `datasci`. `clojure` is resolved: removed from `dev` (its only mise backend, vfox, is disabled by base), see `docs/migration.md` "clojure". |
 
 Do **not** migrate (generated, credential, or app-managed state): `gcloud`,
 `firebase`, `auth0`, `sanity`, `containers`, `configstore`, `.wrangler`,
