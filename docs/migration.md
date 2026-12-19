@@ -308,6 +308,15 @@ copied with `0600` and the `~/.gnupg` directory is declared `0700`
 `private-keys-v1.d` are never managed here; they are re-created on each
 machine from their own secure source.
 
+## YubiKey tooling
+
+`brew:ykman` and `brew:ykpers` are installed by base. The `ykpers` formula was
+disabled upstream (2026-11-22), but its Cellar still ships the
+`ykpersonalize`, `ykchalresp`, and `ykinfo` binaries — just not a `ykpers`
+binary. So `workstation:verify` checks `ykpersonalize` (the binary the Cellar
+actually provides) rather than `ykpers`; the `brew:ykpers` declaration is kept
+so the formula's binaries are installed.
+
 ## Homebrew services
 
 The old Mac's `brew services list` (`migration_data/brew-services.txt`)

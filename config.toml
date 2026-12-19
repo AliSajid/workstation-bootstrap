@@ -121,7 +121,7 @@ for cmd in git gh nvim rg fd jq delta git-lfs gpg hk fzf just bat eza starship t
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
 # GNU replacements ship g-prefixed; `make`/`gcc`/`bash` resolve to the Xcode CLT, so check the GNU names.
-for cmd in gdate gfind gawk gsed gtar ggrep gmake wget tree ykman ykpers age-plugin-yubikey bw; do
+for cmd in gdate gfind gawk gsed gtar ggrep gmake wget tree ykman ykpersonalize age-plugin-yubikey bw; do
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
 for f in ~/.zshrc ~/.zshenv; do zsh -n "$f"; done
