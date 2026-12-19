@@ -34,6 +34,7 @@ aqua = "2.65.2"
 
 # Developer CLIs from the Homebrew triage, as mise tools (preferred over brew).
 # opencode/graphite: their taps don't exist, but both are in core and as mise tools.
+# The `graphite` tool installs the binary `gt` (verified: mise which gt).
 opencode = "latest"
 graphite = "latest"
 pandoc = "latest"
@@ -69,8 +70,8 @@ set -eu
 for cmd in go java python3 node cargo rustc uv perl; do
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
-# Developer CLIs added by this layer. cocogitto provides `cg`.
-for cmd in opencode graphite pandoc scorecard gitleaks cg cfssl mkcert jj \
+# Developer CLIs added by this layer. cocogitto provides `cog`; graphite provides `gt`.
+for cmd in opencode gt pandoc scorecard gitleaks cog cfssl mkcert jj \
   flock nmap tor bacon; do
   command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
 done
