@@ -14,7 +14,7 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | layer | file | status |
 | --- | --- | --- |
 | base | `config.toml` | applied: GNU coreutils/findutils/gawk/gnu-sed/gnu-tar/grep/make/wget/tree, gcc, bash, YubiKey tooling (age-plugin-yubikey, ykman, ykpers), bitwarden-cli. `zsh-completions`/`zsh-syntax-highlighting` are zinit snippets in `dotfiles/zshrc`, not Homebrew packages. |
-| dev | `config.dev.toml` | applied: mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), casks (claude-code, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). `anomalyco/tap`/`withgraphite/tap` don't exist; opencode/graphite are in core and as mise tools. |
+| dev | `config.dev.toml` | applied: mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), casks (claude-code@latest, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). `anomalyco/tap`/`withgraphite/tap` don't exist; opencode/graphite are in core and as mise tools. |
 | gui | `config.gui.toml` | applied: casks appcleaner, betterzip, firefox. |
 | datasci | `config.datasci.toml` | applied: brew jannis-baum/tap/vivify, apache-arrow-glib; casks netlogo, quarto, ollama-app. |
 | cloud | `config.cloud.toml` | applied: mise tools granted, trivy; brew auth0/auth0-cli/auth0; casks gcloud-cli, multipass, session-manager-plugin. |
