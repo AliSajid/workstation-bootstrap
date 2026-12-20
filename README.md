@@ -123,7 +123,9 @@ Base:
 `dev`: the runtimes and CLIs listed in `config.dev.toml`, and the
 `workstation:verify:dev` task.
 
-Still to review: the larger Homebrew/application inventory.
+Still to review: VS Code extensions (see `docs/migration.md`, "To review
+later"). The Homebrew/application inventory has been triaged and applied
+across the role layers.
 
 ## Design principles
 

@@ -543,8 +543,6 @@ units (Adobe, Citrix, Jamf, Microsoft, GPGTools, xquartz) and are not ours.
 
 ## To review later
 
-- larger Homebrew application inventory
-- mise-managed development tools
 - repositories
 - VS Code extensions: deferred. `migration_data/Brewfile.old` lists 9
   `vscode` entries (L662–670: catppuccin theme/icons, mise-vscode,
