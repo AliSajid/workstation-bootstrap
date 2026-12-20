@@ -113,17 +113,13 @@ removed. `git_develop_branch` still returns `next`.
   (machine-specific), and the legacy Android `tools` dirs.
 - `ZSH_COMPDUMP` (it referenced an undefined `$ZDOTDIR`).
 - Optional tools used by aliases (`bottom`, `prettyping`, `tldr`, `arf`,
-  `direnv`, `sccache`, `granted`) are not installed by the baseline yet;
-  the aliases are inert until they are. Only `eza` was added.
+  `direnv`, `sccache`) are not installed by the baseline yet; the aliases
+  are inert until they are. `eza` was added to base and `granted` to the
+  `cloud` layer.
 - The Homebrew `shellenv` line that used to live in `~/.zprofile` is now
   managed in `dotfiles/zshenv`: a guarded loop runs `brew shellenv` from
   whichever standard prefix (`/opt/homebrew`, then `/usr/local`) exists, so no
   single prefix is hard-coded.
-
-### Deferred
-
-- GPG and LaunchAgents are not yet migrated.
-  See `docs/implementation-guide.md` for the ordered plan.
 
 ## WezTerm
 
