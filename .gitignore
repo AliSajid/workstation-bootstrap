@@ -80,6 +80,9 @@ mise.local.toml
 **/.config/gcloud/
 **/.config/gh/hosts.yml
 **/.ssh/
+# SSH keys belong in ~/.ssh/, not in this public repository. dotfiles/ssh/
+# holds only the public-host config; ignore any key material that lands there.
+dotfiles/ssh/*.pub
 
 # Local signing material and password-manager exports
 private/
