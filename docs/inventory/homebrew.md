@@ -128,11 +128,11 @@ Task 2.2 applies this triage, one layer per task. Status of each target layer:
 | `pandoc` | formula | mise-tool | dev | document conversion; in mise. |
 | `scorecard` | formula | mise-tool | dev | supply-chain scoring; in mise. |
 | `gitleaks` | formula | mise-tool | dev | secret scanning; in mise. |
-| `cocogitto` | formula | mise-tool | dev | git wrapper (`cg`); in mise. |
+| `cocogitto` | formula | mise-tool | dev | git wrapper (`cog`); in mise. |
 | `bacon` | formula | layer:dev | dev | cargo test runner; no mise tool. |
 | `cfssl` | formula | mise-tool | dev | cert signing; in mise. |
 | `mkcert` | formula | mise-tool | dev | local certs; in mise. |
-| `claude-code` | cask | layer:dev | dev | coding agent; cask. |
+| `claude-code@latest` | cask | layer:dev | dev | coding agent; cask. |
 | `meld` | cask | layer:dev | dev | diff/merge GUI. |
 | `sublime-text` | cask | layer:dev | dev | editor. |
 | `synalyze-it-pro` | cask | layer:dev | dev | IDE. |
