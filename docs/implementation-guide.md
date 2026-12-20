@@ -447,7 +447,9 @@ none"). See `docs/migration.md` "LaunchAgents".
 
 ### Task 5.1: Pre-wipe checklist
 
-Status: todo (prerequisite: all earlier tasks the user wants before the wipe)
+Status: prepared (checklist recorded in `docs/migration.md`, "Pre-wipe
+checklist (Task 5.1)"; not ready to wipe — items 1 and 3 are blocked on the
+user, the rest pass)
 
 The user performs or approves each item; the agent prepares and checks.
 
