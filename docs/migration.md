@@ -557,6 +557,36 @@ units (Adobe, Citrix, Jamf, Microsoft, GPGTools, xquartz) and are not ours.
   rows against the Brewfile and decide whether to manage extensions (and the
   VS Code cask) in a later task before applying them.
 
+## Pre-wipe checklist (Task 5.1)
+
+Status as of the last review: **not ready to wipe.** Items 1 and 3 are
+blocked on the user; the rest pass.
+
+1. `migration_data/` backed up outside Git — **BLOCKED.** The directory
+   exists (338M, gitignored, not on the remote). Per `AGENTS.md` the agent
+   must not back it up itself; the user must confirm the backup.
+2. `asimami.nvim` committed/pushed; ref correct — **OK.** `config.toml`
+   points `~/.config/nvim` at `neovim/agent-backed-migration`, which exists
+   on the remote (SHA `5af44282`). No local clone exists yet (only a
+   `--dry-run` has run), so there is nothing local to push.
+3. `main` contains everything; pushed — **NOT SATISFIED.** 49 commits on
+   `feat/add-more-configuration` are not in `main`, and `main` itself is 4
+   commits ahead of `origin/main` (unpushed). Requires the Task 0.1 merge,
+   which the user has not authorized.
+4. Dry run and both verify tasks pass, apart from documented conflicts —
+   **OK.** `mise -E personal-mac bootstrap --dry-run` reports only the
+   expected "refusing to overwrite existing files" error (the documented
+   pre-existing dotfile conflicts). `workstation:verify:dev` passes. Base
+   `workstation:verify` fails only on `~/.config/nvim/init.lua`, which is
+   environmental: the `[bootstrap.repos]` clone has not run, so the file
+   does not exist yet.
+5. README bootstrap steps match `config.toml` and `miserc.toml` — **OK.**
+   The `personal-mac` profile, the `--from`/`--from-dir`/`--config-dir`/
+   `--save-env` flags, and `min_version 2026.9.12` all match.
+
+The user chose to record this status and stop rather than merge or confirm
+the backup. Items 1 and 3 must be cleared before the validation Mac is wiped.
+
 ## Migration rule
 
 The old Mac is an archaeological source, not the specification.
