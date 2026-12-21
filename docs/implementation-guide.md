@@ -35,7 +35,8 @@ wrong.
 - **Where config goes.** The repository root is mise's global config
   directory (`~/.config/mise` links to it after bootstrap).
   - Base layer, every machine: `config.toml`.
-  - Optional layers: `config.<layer>.toml` (today only `config.dev.toml`).
+  - Optional layers: `config.<layer>.toml` (today `dev`, `gui`,
+    `datasci`, `cloud`, `gaming`, `media`).
   - Profiles: `miserc.toml` `[env_sets]` (today `personal-mac = ["dev"]`).
   - Dotfile sources: `dotfiles/...`, mapped in `[dotfiles]` of the layer
     that owns them. Paths in `source` are relative to the repository root.

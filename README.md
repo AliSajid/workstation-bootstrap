@@ -74,7 +74,7 @@ Each layer is a mise config environment, one file in the repository root:
 | `dev` | `config.dev.toml` | Global default language runtimes (go, java, python, node, rust, perl, uv), developer CLIs (signing, supply chain, lint, docs), plus mise tools (opencode, graphite, pandoc, scorecard, gitleaks, cocogitto, cfssl, mkcert), Homebrew packages (llvm, flock, nmap, tor, bacon), and casks (claude-code@latest, meld, sublime-text, synalyze-it-pro, jetbrains-toolbox). |
 | `gui` | `config.gui.toml` | Personal GUI applications (casks only, no CLI): appcleaner, betterzip, firefox. |
 | `datasci` | `config.datasci.toml` | Data-science tooling: `vivify` (jannis-baum/tap), `apache-arrow-glib`, and casks netlogo, quarto, ollama-app. |
-| `cloud` | `config.cloud.toml` | Cloud and Kubernetes tooling: mise tools `granted`, `trivy`, `auth0` (auth0/auth0-cli tap), casks gcloud-cli, multipass, session-manager-plugin, and `k9s` (with `~/.config/k9s/` config and aliases). |
+| `cloud` | `config.cloud.toml` | Cloud and Kubernetes tooling: mise tools `granted`, `trivy`; Homebrew `auth0` (auth0/auth0-cli tap), casks gcloud-cli, multipass, session-manager-plugin, and `k9s` (with `~/.config/k9s/` config and aliases). |
 | `gaming` | `config.gaming.toml` | Games and runtime deps: `freeciv`, `sdl2-compat`, `libslirp`, and casks dosbox, gog-galaxy, renpy, spatterlight. Installs apps, not save data. |
 | `media` | `config.media.toml` | Media and metadata tooling: mise tools `exiftool`, `yt-dlp`, Homebrew `qpdf`, `transmission-cli`, and cask transmission. |
 
@@ -118,6 +118,9 @@ Base:
 - GPG: `~/.gnupg/gpg-agent.conf` (rendered from a template, `0600`, in a
   `0700` directory) so gpg-agent serves as the SSH agent with a portable
   pinentry path;
+- macOS user preferences (`[bootstrap.settings.macos]`): Dock, Finder,
+  keyboard, trackpad, mouse, screenshot, and a few `NSGlobalDomain`
+  scalars. mise ignores these on Linux, so they live in base;
 - `hk` (Git hooks) and the `workstation:verify` task.
 
 `dev`: the runtimes and CLIs listed in `config.dev.toml`, and the

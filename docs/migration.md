@@ -569,7 +569,7 @@ blocked on the user; the rest pass.
    points `~/.config/nvim` at `neovim/agent-backed-migration`, which exists
    on the remote (SHA `5af44282`). No local clone exists yet (only a
    `--dry-run` has run), so there is nothing local to push.
-3. `main` contains everything; pushed — **NOT SATISFIED.** 49 commits on
+3. `main` contains everything; pushed — **NOT SATISFIED.** 51 commits on
    `feat/add-more-configuration` are not in `main`, and `main` itself is 4
    commits ahead of `origin/main` (unpushed). Requires the Task 0.1 merge,
    which the user has not authorized.
