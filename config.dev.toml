@@ -1,0 +1,79 @@
+# dev layer: global default language runtimes and developer CLIs.
+# Select with `-E dev` (or a profile from miserc.toml). Projects pin their own
+# versions in their own mise.toml; these are only the defaults outside them.
+# Versions are carried over from the previous global ~/.config/mise/config.toml.
+
+[tools]
+# Language runtimes
+go = "1"
+java = "27.0.1"
+python = ["3.14", "3.13"]
+node = "22"
+rust = "stable"
+perl = "5.44.0.0"
+uv = "0.13.5"
+
+# Supply chain, signing, and secrets
+age = "1.3.2"
+cosign = "3.1.4"
+syft = "1.55.0"
+fnox = { version = "1.42.1", workflow = "release.yml" }
+pinact = "5.0.1"
+zizmor = "1.31.1"
+
+# Git, lint, and data/doc tooling
+git-filter-repo = "2.47.0"
+"pipx:pre-commit" = "4.7.0"
+yamllint = "1.38.0"
+miller = "6.22.0"
+pkl = "0.33.1"
+aqua = "2.65.2"
+"aqua:quarto-dev/quarto-cli" = "1.11.9"
+"npm:hugoblox" = "0.12.8"
+"github:nbafrank/uvr" = "latest"
+
+# Developer CLIs from the Homebrew triage, as mise tools (preferred over brew).
+# opencode/graphite: their taps don't exist, but both are in core and as mise tools.
+# The `graphite` tool installs the binary `gt` (verified: mise which gt).
+opencode = "latest"
+graphite = "latest"
+pandoc = "latest"
+scorecard = "latest"
+gitleaks = "latest"
+cocogitto = "latest"
+cfssl = "latest"
+mkcert = "latest"
+# jj (Jujutsu) was `brew "jj"`; it is a mise tool, so it moves here.
+jj = "latest"
+
+# Host-level packages and GUI apps with no mise tool: managed by Homebrew.
+[bootstrap.packages]
+"brew:llvm" = "latest"
+"brew:flock" = "latest"
+"brew:nmap" = "latest"
+"brew:tor" = "latest"
+"brew:bacon" = "latest"
+"brew-cask:claude-code@latest" = "latest"
+"brew-cask:meld" = "latest"
+"brew-cask:sublime-text" = "latest"
+"brew-cask:synalyze-it-pro" = "latest"
+"brew-cask:jetbrains-toolbox" = "latest"
+
+# jj config: portable as-is (user/signing match gitconfig), so a plain symlink.
+[dotfiles]
+"~/.config/jj/config.toml" = { source = "dotfiles/config/jj/config.toml", mode = "symlink" }
+
+[tasks."workstation:verify:dev"]
+description = "Verify the dev layer after bootstrap"
+run = """
+set -eu
+for cmd in go java python3 node cargo rustc uv perl; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+# Developer CLIs added by this layer. cocogitto provides `cog`; graphite provides `gt`.
+for cmd in opencode gt pandoc scorecard gitleaks cog cfssl mkcert jj \
+  flock nmap tor bacon; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+echo "dev layer: ok"
+"""

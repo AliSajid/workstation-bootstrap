@@ -1,0 +1,39 @@
+# cloud layer: cloud and Kubernetes tooling.
+# Select with `-E cloud`. Opt-in; not part of the personal-mac profile.
+# granted and trivy are mise tools (preferred over brew). auth0 comes from the
+# auth0/auth0-cli tap (auto-discovered by mise).
+
+[dotfiles]
+# k9s: config plus its resource aliases. Per-file links so k9s's own runtime
+# files (screen dumps, clusters, contexts) never land in the repository. The
+# old config's screenDumpDir pointed at a hard-coded home path and is runtime
+# state, so it is dropped; k9s recreates its dump dir on demand.
+"~/.config/k9s/config.yaml" = { source = "dotfiles/config/k9s/config.yaml", mode = "symlink" }
+"~/.config/k9s/aliases.yaml" = { source = "dotfiles/config/k9s/aliases.yaml", mode = "symlink" }
+
+[tools]
+granted = "latest"
+trivy = "latest"
+
+[bootstrap.packages]
+"brew:auth0/auth0-cli/auth0" = "latest"
+"brew-cask:gcloud-cli" = "latest"
+"brew-cask:multipass" = "latest"
+"brew-cask:session-manager-plugin" = "latest"
+"brew:k9s" = "latest"  # Kubernetes CLI; config in dotfiles/config/k9s
+
+[tasks."workstation:verify:cloud"]
+description = "Verify the cloud layer after bootstrap"
+run = """
+set -eu
+for cmd in granted trivy auth0; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+for cask in gcloud-cli multipass session-manager-plugin; do
+  brew list --cask "$cask" >/dev/null 2>&1 || { echo "missing cask: $cask" >&2; exit 1; }
+done
+for f in ~/.config/k9s/config.yaml ~/.config/k9s/aliases.yaml; do
+  test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
+done
+echo "cloud layer: ok"
+"""

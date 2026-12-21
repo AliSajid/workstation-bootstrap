@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mise bootstrap --dry-run)",
+      "Bash(mise bootstrap --dry-run *)",
+      "Bash(mise bootstrap status)",
+      "Bash(mise bootstrap status *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)"
+    ],
+    "ask": [
+      "Bash(mise bootstrap *--force-dotfiles*)",
+      "Bash(mise dot apply *--force*)"
+    ],
+    "deny": [
+      "Edit(/migration_data/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty'); case \"$f\" in */dotfiles/zshrc|*/dotfiles/zshenv|*/dotfiles/p10k.zsh) out=$(zsh -n \"$f\" 2>&1) || { printf 'zsh -n failed for %s:\\n%s\\n' \"$f\" \"$out\" >&2; exit 2; } ;; esac",
+            "timeout": 30,
+            "statusMessage": "Checking zsh syntax"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,217 @@
+# Base layer: loaded on every machine.
+#
+# This repository is mise's *global* config directory: bootstrap links
+# ~/.config/mise to the checkout (`--config-dir .`), so this file is
+# ~/.config/mise/config.toml. Optional layers are config.<layer>.toml files
+# selected per machine (see miserc.toml and README.md). Relative dotfile
+# sources resolve from here, i.e. the repository root.
+
+min_version = "2026.9.12"
+
+[settings]
+experimental = true
+# Never fall back to plugin-based backends.
+disable_backends = ["asdf", "vfox", "ubi"]
+idiomatic_version_file_enable_tools = ["python"]
+# Authenticate GitHub API/downloads with the gh login (no token stored here).
+github.credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
+python.compile = false
+
+[bootstrap.mise_shell_activate]
+zprofile = "shims"
+
+[bootstrap.repos]
+# Clone to zinit's own default location, not ~/.zinit. Zinit puts plugins next
+# to its checkout, so cloning to ~/.zinit would fill the working tree with
+# untracked plugin dirs and make `mise bootstrap` see a dirty repo.
+"~/.local/share/zinit/zinit.git" = { url = "https://github.com/zdharma-continuum/zinit", ref = "main" }
+# Neovim config lives in its own repository (history, CI). vim.pack rewrites
+# nvim-pack-lock.json inside it on plugin updates: commit that there, or
+# bootstrap will report the checkout as dirty. Plugins and Mason tools are
+# runtime state under ~/.local/share/nvim.
+"~/.config/nvim" = { url = "https://github.com/AliSajid/asimami.nvim", ref = "neovim/agent-backed-migration" }
+
+[dotfiles]
+"~/.zshenv" = { source = "dotfiles/zshenv", mode = "symlink" }
+"~/.zshrc" = { source = "dotfiles/zshrc", mode = "symlink" }
+"~/.config/starship.toml" = { source = "dotfiles/config/starship.toml", mode = "symlink" }
+# Git: gitconfig's external commands (nvim, delta, git-lfs, gh, hk, gpg) are
+# installed by base; excludesfile's ~ is expanded by git, so it stays portable.
+"~/.gitconfig" = { source = "dotfiles/gitconfig", mode = "symlink" }
+"~/.gitignore_global" = { source = "dotfiles/gitignore_global", mode = "symlink" }
+# gh: only config.yml (protocol, prompt, aliases) is portable. hosts.yml holds
+# per-host auth and is never migrated; re-authenticate with `gh auth login`.
+"~/.config/gh/config.yml" = { source = "dotfiles/config/gh/config.yml", mode = "symlink" }
+# SSH: copied (not symlinked) with 0600, because ssh refuses a group/world-
+# writable config and a symlink into the repo would be world-readable. Only
+# public hosts live here; private hosts are included from ~/.ssh/config.d/.
+"~/.ssh/config" = { source = "dotfiles/ssh/config", mode = "copy", permissions = "0600" }
+# GPG: gpg-agent as the SSH agent. The pinentry path is machine-specific, so the
+# source is a Tera template that renders {{ system_brew_prefix }}/bin/pinentry-mac
+# (no hard-coded Homebrew prefix). Copied with 0600; the ~/.gnupg directory is
+# declared 0700 below so gpg accepts it on a fresh machine.
+"~/.gnupg/gpg-agent.conf" = { source = "dotfiles/gnupg/gpg-agent.conf", mode = "template", permissions = "0600" }
+# WezTerm: per-file links, so runtime files WezTerm may add to ~/.config/wezterm
+# never land in the repository. keys.lua is loaded by wezterm.lua via require.
+"~/.config/wezterm/wezterm.lua" = { source = "dotfiles/config/wezterm/wezterm.lua", mode = "symlink" }
+"~/.config/wezterm/keys.lua" = { source = "dotfiles/config/wezterm/keys.lua", mode = "symlink" }
+# bat: config plus the Catppuccin themes it references. Per-file links so bat's
+# own runtime files never land in the repository. The config selects "Catppuccin
+# Latte" (a light theme) in a dark terminal stack (WezTerm/Neovim Frappé,
+# starship Macchiato); preserved as the old Mac's intent, not changed here.
+"~/.config/bat/config" = { source = "dotfiles/config/bat/config", mode = "symlink" }
+"~/.config/bat/themes/Catppuccin Frappe.tmTheme" = { source = "dotfiles/config/bat/themes/Catppuccin Frappe.tmTheme", mode = "symlink" }
+"~/.config/bat/themes/Catppuccin Latte.tmTheme" = { source = "dotfiles/config/bat/themes/Catppuccin Latte.tmTheme", mode = "symlink" }
+"~/.config/bat/themes/Catppuccin Macchiato.tmTheme" = { source = "dotfiles/config/bat/themes/Catppuccin Macchiato.tmTheme", mode = "symlink" }
+"~/.config/bat/themes/Catppuccin Mocha.tmTheme" = { source = "dotfiles/config/bat/themes/Catppuccin Mocha.tmTheme", mode = "symlink" }
+
+# gpg refuses a group/world-readable home directory, so declare it 0700. The
+# directories step runs before dotfiles, so it exists before gpg-agent.conf lands.
+[bootstrap.directories]
+"~/.gnupg" = { mode = "0700" }
+
+[bootstrap.packages]
+"brew:git" = "latest"
+"brew:gh" = "latest"
+"brew:neovim" = "latest"
+"brew:lazygit" = "latest"  # used directly and by lazygit.nvim
+"brew:ripgrep" = "latest"
+"brew:fd" = "latest"
+"brew:jq" = "latest"
+"brew:git-delta" = "latest"
+"brew:git-lfs" = "latest"
+"brew:gnupg" = "latest"
+"brew:pinentry-mac" = "latest"  # pinentry for gpg-agent; path rendered via template
+"brew:fzf" = "latest"
+"brew:just" = "latest"
+"brew:bat" = "latest"
+"brew:eza" = "latest"  # backs the ls/l/ll/la aliases in dotfiles/zshrc
+"brew:starship" = "latest"  # prompt, initialized at the end of dotfiles/zshrc
+# GNU replacements for the BSD tools that ship with macOS.
+"brew:coreutils" = "latest"
+"brew:findutils" = "latest"
+"brew:gawk" = "latest"
+"brew:gnu-sed" = "latest"
+"brew:gnu-tar" = "latest"
+"brew:grep" = "latest"
+"brew:make" = "latest"
+"brew:wget" = "latest"
+"brew:tree" = "latest"
+"brew:gcc" = "latest"
+"brew:bash" = "latest"
+# YubiKey and credential tooling, alongside gnupg above.
+"brew:age-plugin-yubikey" = "latest"
+"brew:ykman" = "latest"
+"brew:ykpers" = "latest"
+"brew:bitwarden-cli" = "latest"  # credential manager; the GUI app is the `bitwarden` cask
+# The starship config uses Nerd Font glyphs; the terminal font must be set to it.
+"brew-cask:font-fira-code-nerd-font" = "latest"
+"brew-cask:wezterm" = "latest"  # terminal; config in dotfiles/config/wezterm
+
+[tools]
+hk = "latest"  # git hooks; dotfiles/gitconfig runs it via `mise x hk`
+tree-sitter = "latest"  # nvim-treesitter (main) compiles parsers with it
+
+# Namespaced so it never shadows a project's own `verify` task.
+[tasks."workstation:verify"]
+description = "Verify the base layer after bootstrap"
+run = """
+set -eu
+for cmd in git gh nvim rg fd jq delta git-lfs gpg hk fzf just bat eza starship tree-sitter lazygit wezterm; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+# GNU replacements ship g-prefixed; `make`/`gcc`/`bash` resolve to the Xcode CLT, so check the GNU names.
+for cmd in gdate gfind gawk gsed gtar ggrep gmake wget tree ykman ykpersonalize age-plugin-yubikey bw; do
+  command -v "$cmd" >/dev/null || { echo "missing command: $cmd" >&2; exit 1; }
+done
+for f in ~/.zshrc ~/.zshenv; do zsh -n "$f"; done
+for f in ~/.config/starship.toml ~/.config/wezterm/wezterm.lua ~/.config/wezterm/keys.lua ~/.config/nvim/init.lua ~/.config/gh/config.yml ~/.config/bat/config; do
+  test -f "$f" || { echo "missing file: $f" >&2; exit 1; }
+done
+test -L ~/.gitconfig || { echo "missing symlink: ~/.gitconfig" >&2; exit 1; }
+test -f ~/.gitignore_global || { echo "missing file: ~/.gitignore_global" >&2; exit 1; }
+git config --global --get user.name >/dev/null || { echo "missing git user.name" >&2; exit 1; }
+git config --global --list >/dev/null
+test -d ~/.local/share/zinit/zinit.git || { echo "missing zinit checkout" >&2; exit 1; }
+echo "base layer: ok"
+"""
+
+# macOS user preferences. mise ignores these sections on Linux, so they live in
+# base: every macOS machine should have them. The old Mac's Dock domain
+# (migration_data/mac-defaults.txt, com.apple.dock) had three non-default scalar
+# preferences; the rest were defaults or machine-specific runtime state.
+[bootstrap.settings.macos.dock]
+# Hide the "recent apps" section in the Dock (the default shows it).
+show_recents = false
+# Icon size 57 (the default is 48).
+tilesize = 57
+
+# Bottom-right hot corner; a non-default value from the old Mac's Dock domain.
+# Declared as a defaults entry (not a raw domain) so it does not replace the
+# whole com.apple.dock domain.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.dock"
+key = "wvous-br-corner"
+value = 14
+
+# The old Mac's com.apple.finder domain had one non-default scalar preference:
+# list view. The rest were defaults or per-folder runtime state.
+[bootstrap.settings.macos.finder]
+# List view instead of the default icon view.
+preferred_view_style = "list"
+
+# The old Mac's keyboard preferences (NSGlobalDomain) had two non-default
+# scalar preferences: F1-F12 act as standard function keys, and a held key
+# repeats instead of offering accents.
+[bootstrap.settings.macos.keyboard]
+# F1-F12 act as standard function keys (the default is media keys).
+fn_state = true
+# A held key repeats instead of offering accents (the default offers accents).
+press_and_hold = false
+
+# The key-repeat toggle lives in com.apple.Accessibility, which mise's keyboard
+# sub-table does not cover. Declared as a defaults entry so it does not replace
+# the whole domain.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.Accessibility"
+key = "KeyRepeatEnabled"
+value = 1
+
+# The old Mac's trackpad preferences had two non-default settings: tap-to-click
+# was disabled, and trackpad scrolling was faster than the default.
+[bootstrap.settings.macos.trackpad]
+# Tap-to-click disabled (the default is enabled).
+tap_to_click = false
+
+# Trackpad scroll speed 0.875 (the default is 0.5). It lives in NSGlobalDomain,
+# which mise's trackpad sub-table does not cover, so it is a defaults entry.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.scaling"
+value = "0.875"
+
+# The old Mac's mouse pointer speed was set to the fastest (2.5; the default is
+# 0.5). It lives in NSGlobalDomain, which mise has no mouse sub-table for, so it
+# is a defaults entry. The per-device AppleMultitouchMouse blocks are runtime
+# state the system manages, not durable intent, so they are not declared.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.scaling"
+value = "2.5"
+
+# The old Mac showed the mouse pointer in screenshots (showsClicks, off by
+# default). The other keys in this domain are runtime state, so only this one is
+# declared.
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
+showsClicks = true
+
+# The old Mac's general (NSGlobalDomain) preferences had three non-default
+# scalar settings. The rest of the domain was defaults, per-app text-editing
+# state, or runtime data, so only these are declared.
+[bootstrap.settings.macos.defaults."NSGlobalDomain"]
+# Keep windows open when an app quits (the default closes them).
+NSQuitAlwaysKeepsWindows = 1
+# Switch to an app's space when its Dock icon is selected (off by default).
+AppleSpacesSwitchOnActivate = 1
+# Jump to the top/bottom when scrolling past an edge (off by default).
+AppleScrollerPagingBehavior = 1
