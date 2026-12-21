@@ -67,13 +67,13 @@ Implement layers as mise config environments, one file per layer in the global c
 | --- | --- | --- |
 | base | `config.toml` | Always loaded. mise settings, shell (zsh/zinit/starship), Git, core CLI tools, WezTerm, Neovim, mise activation, verification. Must be useful on its own. |
 | `dev` (exists) | `config.dev.toml` | Global default language runtimes and developer CLIs. |
-| role add-ons (planned) | `config.<role>.toml` | Opt-in capability, e.g. `datasci` (R, Quarto, …), `cloud` (k8s/cloud CLIs), `gaming`/`media` (GUI apps). |
+| role add-ons | `config.<role>.toml` | Opt-in capability, e.g. `gui` (GUI apps), `datasci` (R, Quarto, …), `cloud` (k8s/cloud CLIs), `gaming`/`media`. |
 | platform | `config.macos.toml`, later `config.linux.toml` | Only if `os` conditions inside base become unwieldy. Platform envs can be loaded automatically with `auto_env = true` in `miserc.toml`. Check that setting's status on the installed version first. |
 | machine-local | `miserc.local.toml`, `config.local.toml` | Untracked. Selects layers (`env = [...]`) and holds per-machine overrides. Never committed. |
 
 Named machine profiles are `[env_sets]` in the tracked `miserc.toml` (today `personal-mac = ["dev"]`). Sets expand only one level.
 
-Base and `dev` exist today. Create another role layer when a task actually needs it, not speculatively, and document each layer and profile in `README.md` (what it adds, when to select it). Each layer that installs something checkable gets its own `workstation:verify:<layer>` task.
+Base, `dev`, and the role layers above exist today. Create another role layer when a task actually needs it, not speculatively, and document each layer and profile in `README.md` (what it adds, when to select it). Each layer that installs something checkable gets its own `workstation:verify:<layer>` task.
 
 ### Layer rules
 
