@@ -1,0 +1,26 @@
+# gaming layer: games and their runtime dependencies.
+# Select with `-E gaming`. Opt-in; not part of the personal-mac profile.
+# freeciv/sdl2-compat/libslirp are Homebrew formulae; the rest are casks.
+# This layer installs the apps, not their save data or profiles.
+
+[bootstrap.packages]
+"brew:freeciv" = "latest"
+"brew:sdl2-compat" = "latest"
+"brew:libslirp" = "latest"
+"brew-cask:dosbox" = "latest"
+"brew-cask:gog-galaxy" = "latest"
+"brew-cask:renpy" = "latest"
+"brew-cask:spatterlight" = "latest"
+
+[tasks."workstation:verify:gaming"]
+description = "Verify the gaming layer after bootstrap"
+run = """
+set -eu
+for formula in freeciv sdl2-compat libslirp; do
+  brew list "$formula" >/dev/null 2>&1 || { echo "missing formula: $formula" >&2; exit 1; }
+done
+for cask in dosbox gog-galaxy renpy spatterlight; do
+  brew list --cask "$cask" >/dev/null 2>&1 || { echo "missing cask: $cask" >&2; exit 1; }
+done
+echo "gaming layer: ok"
+"""

@@ -1,0 +1,19 @@
+# gui layer: personal GUI applications (casks only, no CLI).
+# Select with `-E gui`. Opt-in; not part of the personal-mac profile.
+# These apps have no command-line entry point, so verification checks the
+# cask is installed rather than a command on PATH.
+
+[bootstrap.packages]
+"brew-cask:appcleaner" = "latest"
+"brew-cask:betterzip" = "latest"
+"brew-cask:firefox" = "latest"
+
+[tasks."workstation:verify:gui"]
+description = "Verify the gui layer after bootstrap"
+run = """
+set -eu
+for cask in appcleaner betterzip firefox; do
+  brew list --cask "$cask" >/dev/null 2>&1 || { echo "missing cask: $cask" >&2; exit 1; }
+done
+echo "gui layer: ok"
+"""

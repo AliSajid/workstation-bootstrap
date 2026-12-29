@@ -42,6 +42,10 @@
 .direnv/
 mise.local.toml
 .mise.local.toml
+# Machine-local mise files written into this directory (it is ~/.config/mise)
+/miserc.local.toml
+/config.local.toml
+/config.*.local.toml
 *.local
 
 # Credentials, private keys, tokens, and local authentication state
@@ -76,6 +80,9 @@ mise.local.toml
 **/.config/gcloud/
 **/.config/gh/hosts.yml
 **/.ssh/
+# SSH keys belong in ~/.ssh/, not in this public repository. dotfiles/ssh/
+# holds only the public-host config; ignore any key material that lands there.
+dotfiles/ssh/*.pub
 
 # Local signing material and password-manager exports
 private/
@@ -216,3 +223,5 @@ mise-cache/
 .opencode/cache/
 .opencode/tmp/
 .opencode/*.sqlite*
+# OpenCode run-continuation and ralph-loop runtime state
+.omo/

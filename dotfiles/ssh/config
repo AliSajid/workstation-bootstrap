@@ -1,0 +1,20 @@
+# ~/.ssh/config. Managed by workstation-bootstrap (dotfiles/ssh/config).
+#
+# This repository is PUBLIC: only hosts that are fine to publish live here.
+# Private hosts (research servers, home lab, institutional accounts) live in
+# ~/.ssh/config.d/ (untracked); back them up with your SSH keys and restore
+# them on a new machine.
+#
+# The SSH agent is gpg-agent (YubiKey), wired up in ~/.zshrc. An IdentityFile
+# that names a key under ~/.ssh/ tells ssh which agent key to offer.
+# Host-key checking stays at OpenSSH's default (ask on first connection);
+# agent forwarding is never enabled here — it is configured per-host in
+# ~/.ssh/config.d/ where it is actually needed.
+
+# Must come before any Host block so it applies globally.
+Include config.d/*
+
+Host github.com gitlab.com bitbucket.org
+  User git
+  IdentityFile ~/.ssh/id_ecdsa_yubikey.pub
+  IdentitiesOnly yes

@@ -1,0 +1,6 @@
+# Machine profiles: named sets of layers (config.<layer>.toml).
+# Select once per machine with `mise -E <profile> bootstrap --save-env`;
+# mise records the choice in miserc.local.toml (untracked).
+
+[env_sets]
+personal-mac = ["dev"]
