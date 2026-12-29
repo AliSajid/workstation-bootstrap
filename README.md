@@ -15,6 +15,14 @@ a macOS personal workstation; Linux support comes later.
 
 ## Bootstrap a fresh Mac
 
+> **A bare `mise bootstrap` is not the entry point.** This repository *is*
+> mise's global config, so its `config.toml` is loaded only after
+> `~/.config/mise` is linked to the checkout. On a machine that already has a
+> real `~/.config/mise` directory, a bare `mise bootstrap` reads that stale
+> directory instead of the repository and appears to do nothing. Always use
+> the `--from … --config-dir .` form below. To diagnose (and optionally fix)
+> this, run `scripts/preflight.sh` from the checkout.
+
 1. Install the Xcode Command Line Tools (C compiler and `make`, needed for
    Neovim's treesitter parsers and source builds), then mise (2026.9.12 or
    newer, see `min_version` in `config.toml`):
@@ -63,6 +71,11 @@ compare it with `config.toml` / `config.dev.toml`, move it aside (for
 example `mv ~/.config/mise ~/.config/mise.pre-bootstrap`), then run step 2.
 Existing regular files at dotfile targets make bootstrap stop; review them,
 then add `--force-dotfiles` once.
+
+`scripts/preflight.sh` automates this check: it detects a non-symlink
+`~/.config/mise`, prints the exact move-aside and link commands, and with
+`--apply` moves the stale directory aside (never deleting it). Run it from
+the checkout before step 2.
 
 ## Layers
 
@@ -154,6 +167,8 @@ across the role layers.
 - `docs/implementation-guide.md`: ordered, task-by-task plan for the
   remaining work (written for local coding agents).
 - `AGENTS.md`: instructions for coding agents working on this repository.
+- `scripts/preflight.sh`: diagnose (and optionally fix) a no-op `mise
+  bootstrap` on a machine with a pre-existing `~/.config/mise`.
 - `migration_data/`: local-only, gitignored snapshot of the old Mac. Never
   committed; contains credential-bearing files.
 

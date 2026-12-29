@@ -59,6 +59,12 @@ cd /tmp && MISE_CONFIG_DIR=~/workstation-bootstrap mise -E personal-mac bootstra
 
 For an end-to-end check of `--from`/`--config-dir`, use a throwaway `HOME`, `XDG_CONFIG_HOME`, and `MISE_DATA_DIR`/`MISE_STATE_DIR`/`MISE_CACHE_DIR`, and restrict applying to `--only dotfiles`.
 
+### Diagnosing a no-op bootstrap
+
+A bare `mise bootstrap` is **not** the entry point for this repository. Because the checkout *is* `~/.config/mise`, the repository's `config.toml` is loaded only after `~/.config/mise` is linked to it. On a machine that already has a real `~/.config/mise` directory (for example a migrated Mac), a bare `mise bootstrap` reads that stale directory instead of the repository and appears to do nothing beyond "simple tools". `--from` without `--config-dir` only loads tools, not the full config; `--adopt` refuses a non-git directory.
+
+`scripts/preflight.sh` (a standalone script, not a mise task, because repo tasks are not discoverable before the link exists) detects a non-symlink `~/.config/mise`, prints the exact move-aside and `--from … --config-dir .` commands, and with `--apply` moves the stale directory aside idempotently (it never deletes). Run it from the checkout before step 2 of the README.
+
 ### Layer model
 
 Implement layers as mise config environments, one file per layer in the global config directory:
